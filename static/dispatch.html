@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+    <title>TOS 派遣系统 - 派遣中心</title>
+    <style>
+        :root {
+            --bg-primary: #0f1923;
+            --bg-secondary: #1a2736;
+            --bg-card: #1e3044;
+            --bg-card-hover: #243b52;
+            --bg-input: #162430;
+            --border: #2a4a5e;
+            --border-focus: #00b4d8;
+            --text-primary: #e8edf2;
+            --text-secondary: #8ba3b8;
+            --text-muted: #5a7a8f;
+            --accent: #00b4d8;
+            --accent-hover: #0096c7;
+            --accent-glow: rgba(0, 180, 216, 0.25);
+            --success: #00e676;
+            --success-bg: rgba(0, 230, 118, 0.12);
+            --warning: #ffc107;
+            --warning-bg: rgba(255, 193, 7, 0.12);
+            --danger: #ff5252;
+            --danger-bg: rgba(255, 82, 82, 0.12);
+            --info: #448aff;
+            --info-bg: rgba(68, 138, 255, 0.12);
+            --purple: #b388ff;
+            --purple-bg: rgba(179, 136, 255, 0.12);
+            --radius: 10px;
+            --radius-sm: 6px;
+            --shadow: 0 2px 12px rgba(0,0,0,.3);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "SF Mono", "Cascadia Code", "Fira Code", "Microsoft YaHei", monospace;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            background: linear-gradient(135deg, #0d1b2a, #1b3a4b);
+            border-bottom: 1px solid var(--border);
+            padding: 0 28px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .logo {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--accent), #0077b6);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 14px; color: #fff;
+            box-shadow: 0 0 16px var(--accent-glow);
+        }
+        .header h1 { font-size: 18px; font-weight: 700; letter-spacing: 2px; }
+        .header h1 span { color: var(--accent); }
+        .header .subtitle { font-size: 11px; color: var(--text-muted); letter-spacing: 3px; text-transform: uppercase; }
+        .nav-links { display: flex; gap: 6px; }
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            transition: all .2s;
+            border: 1px solid transparent;
+        }
+        .nav-links a:hover { color: var(--text-primary); background: var(--bg-card); border-color: var(--border); }
+        .nav-links a.active { color: var(--accent); background: var(--accent-glow); border-color: var(--accent); }
+        .live-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; display: inline-block; margin-right: 6px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+
+        /* ===== Layout ===== */
+        .layout { display: flex; min-height: calc(100vh - 60px); }
+
+        /* ===== Sidebar ===== */
+        .sidebar {
+            width: 230px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 16px 0;
+            flex-shrink: 0;
+        }
+        .menu-group { margin-bottom: 8px; }
+        .menu-title {
+            padding: 8px 20px;
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+        .menu-item {
+            padding: 10px 20px 10px 24px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-secondary);
+            transition: all .15s;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .menu-item:hover { background: var(--bg-card); color: var(--text-primary); }
+        .menu-item.active {
+            background: var(--accent-glow);
+            color: var(--accent);
+            border-left-color: var(--accent);
+            font-weight: 600;
+        }
+        .menu-icon { font-size: 16px; width: 20px; text-align: center; }
+
+        /* ===== Main ===== */
+        .main { flex: 1; padding: 24px; overflow-x: auto; }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* ===== Card ===== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin-bottom: 20px;
+            transition: border-color .2s;
+        }
+        .card:hover { border-color: var(--border-focus); }
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title .icon { color: var(--accent); font-size: 16px; }
+
+        /* ===== Stats Grid ===== */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all .2s;
+        }
+        .stat-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+        .stat-card.cyan::before { background: var(--accent); }
+        .stat-card.green::before { background: var(--success); }
+        .stat-card.orange::before { background: var(--warning); }
+        .stat-card.red::before { background: var(--danger); }
+        .stat-card .num { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
+        .stat-card.cyan .num { color: var(--accent); }
+        .stat-card.green .num { color: var(--success); }
+        .stat-card.orange .num { color: var(--warning); }
+        .stat-card.red .num { color: var(--danger); }
+        .stat-card .label { font-size: 12px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* ===== Table ===== */
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th {
+            background: var(--bg-input);
+            text-align: left;
+            padding: 12px 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+        td { padding: 11px 14px; border-bottom: 1px solid rgba(42, 74, 94, .4); }
+        tr:hover td { background: rgba(0, 180, 216, .04); }
+
+        /* ===== Buttons ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all .15s;
+            font-family: inherit;
+        }
+        .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 0 12px var(--accent-glow); }
+        .btn-success { background: transparent; color: var(--success); border-color: var(--success); }
+        .btn-success:hover { background: var(--success-bg); }
+        .btn-warning { background: transparent; color: var(--warning); border-color: var(--warning); }
+        .btn-warning:hover { background: var(--warning-bg); }
+        .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+        .btn-danger:hover { background: var(--danger-bg); }
+        .btn-sm { padding: 5px 12px; font-size: 12px; }
+        .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        /* ===== Form ===== */
+        .form-row { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; align-items: flex-end; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 9px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+            transition: border .2s, box-shadow .2s;
+            font-family: inherit;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .form-group select option { background: var(--bg-secondary); color: var(--text-primary); }
+        .form-readonly { cursor: not-allowed; color: var(--accent); font-weight: 600; border-style: dashed; opacity: .85; }
+
+        /* ===== Badges ===== */
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+        .badge-idle { background: var(--success-bg); color: var(--success); border: 1px solid rgba(0,230,118,.25); }
+        .badge-on_dispatch { background: var(--warning-bg); color: var(--warning); border: 1px solid rgba(255,193,7,.25); }
+        .badge-pending { background: var(--info-bg); color: var(--info); border: 1px solid rgba(68,138,255,.25); }
+        .badge-dispatched { background: var(--warning-bg); color: var(--warning); border: 1px solid rgba(255,193,7,.25); }
+        .badge-arrived { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(179,136,255,.25); }
+        .badge-processing { background: rgba(0, 230, 118, .08); color: #69f0ae; border: 1px solid rgba(105,240,174,.25); }
+        .badge-closed { background: rgba(120,144,156,.1); color: #78909c; border: 1px solid rgba(120,144,156,.25); }
+        .badge-rejected { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(255,82,82,.25); }
+        .badge-meal { background: var(--warning-bg); color: var(--warning); border: 1px solid rgba(255,193,7,.25); }
+        .badge-mp { background: var(--success-bg); color: var(--success); border: 1px solid rgba(0,230,118,.25); }
+        .badge-npi { background: var(--info-bg); color: var(--info); border: 1px solid rgba(68,138,255,.25); }
+        .badge-down { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(255,82,82,.25); }
+        .badge-eagle_replace { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(179,136,255,.25); }
+        .badge-not_attended { background: rgba(120,144,156,.1); color: #78909c; border: 1px solid rgba(120,144,156,.25); }
+        .badge-not_dispatchable { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(255,82,82,.25); }
+        .badge-support_needed { background: var(--warning-bg); color: var(--warning); border: 1px solid rgba(255,193,7,.25); }
+        .badge-auto { background: var(--info-bg); color: var(--info); border: 1px solid rgba(68,138,255,.25); }
+        .badge-manual { background: var(--warning-bg); color: var(--warning); border: 1px solid rgba(255,193,7,.25); }
+        .badge-fallback { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(255,82,82,.25); }
+        .badge-support { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(179,136,255,.25); }
+        .badge-personnel { background: var(--info-bg); color: var(--info); border: 1px solid rgba(68,138,255,.25); }
+        .badge-eagle { background: var(--warning-bg); color: var(--warning); border: 1px solid rgba(255,193,7,.25); }
+        .badge-engineer { background: var(--info-bg); color: var(--info); border: 1px solid rgba(68,138,255,.25); }
+        .badge-sdu { background: var(--success-bg); color: var(--success); border: 1px solid rgba(0,230,118,.25); }
+        .badge-lead { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(179,136,255,.25); }
+
+        /* ===== Alert Level Indicator ===== */
+        .alert-indicator { display: inline-flex; align-items: center; gap: 6px; }
+        .alert-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .alert-dot.normal { background: var(--success); }
+        .alert-dot.urgent { background: var(--warning); animation: pulse 1s infinite; }
+        .alert-dot.critical { background: var(--danger); animation: pulse .5s infinite; }
+
+        /* ===== Toolbar ===== */
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+        .toolbar .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .toolbar select, .toolbar input {
+            padding: 7px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: inherit;
+        }
+        .toolbar select:focus, .toolbar input:focus { border-color: var(--accent); }
+
+        /* ===== Toast ===== */
+        .toast {
+            position: fixed; top: 76px; right: 24px;
+            padding: 12px 20px; border-radius: var(--radius-sm);
+            color: #fff; font-size: 13px; z-index: 200;
+            animation: slideIn .3s ease;
+            box-shadow: var(--shadow-lg);
+            font-family: inherit;
+        }
+        .toast-success { background: #1b5e20; border: 1px solid var(--success); }
+        .toast-error { background: #b71c1c; border: 1px solid var(--danger); }
+        .toast-info { background: #0d47a1; border: 1px solid var(--accent); }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,.7);
+            z-index: 300; display: none;
+            align-items: center; justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            width: 520px; max-width: 90vw; max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+        .modal h3 { margin-bottom: 18px; font-size: 16px; color: var(--accent); }
+        .modal p { margin-bottom: 8px; font-size: 13px; color: var(--text-secondary); }
+        .modal p b { color: var(--text-primary); }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+
+        /* ===== Empty State ===== */
+        .empty { text-align: center; padding: 40px; color: var(--text-muted); font-size: 13px; }
+
+        /* ===== Dispatch Action Cards ===== */
+        .dispatch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .dispatch-action-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            position: relative;
+            overflow: hidden;
+            transition: all .2s;
+        }
+        .dispatch-action-card:hover { border-color: var(--accent); }
+        .dispatch-action-card .top-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+        .dispatch-action-card.auto .top-bar { background: var(--accent); }
+        .dispatch-action-card.manual .top-bar { background: var(--warning); }
+        .dispatch-action-card.fallback .top-bar { background: var(--danger); }
+        .dispatch-action-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .dispatch-action-card p { color: var(--text-muted); font-size: 12px; margin-bottom: 16px; line-height: 1.5; }
+
+        /* ===== Priority Bar ===== */
+        .priority-bar { display: flex; gap: 2px; align-items: center; }
+        .priority-bar .bar { width: 4px; height: 14px; border-radius: 2px; background: var(--border); }
+        .priority-bar .bar.filled { background: var(--accent); }
+        .priority-bar .bar.filled.high { background: var(--danger); }
+        .priority-bar .bar.filled.medium { background: var(--warning); }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="header-left">
+        <div class="logo">T</div>
+        <div>
+            <h1>TOS <span>DISPATCH</span></h1>
+            <div class="subtitle">Real-time Operations Center</div>
+        </div>
+    </div>
+    <div class="nav-links">
+        <a href="/static/dispatch.html" class="active"><span class="live-dot"></span>派遣中心</a>
+        <a href="/static/admin.html">系统管理</a>
+        <a href="/docs" target="_blank">API</a>
+    </div>
+</div>
+
+<div class="layout">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="menu-group">
+            <div class="menu-title">监控中心</div>
+            <div class="menu-item active" data-page="dashboard"><span class="menu-icon">&#9632;</span>实时概览</div>
+        </div>
+        <div class="menu-group">
+            <div class="menu-title">派遣操作</div>
+            <div class="menu-item" data-page="dispatch"><span class="menu-icon">&#9654;</span>派遣执行</div>
+            <div class="menu-item" data-page="work-orders"><span class="menu-icon">&#9776;</span>工单监控</div>
+        </div>
+        <div class="menu-group">
+            <div class="menu-title">状态追踪</div>
+            <div class="menu-item" data-page="exclusion"><span class="menu-icon">&#9673;</span>排除池</div>
+            <div class="menu-item" data-page="rejection"><span class="menu-icon">&#10007;</span>拒单管理</div>
+            <div class="menu-item" data-page="support"><span class="menu-icon">&#9733;</span>支援管理</div>
+            <div class="menu-item" data-page="call-records"><span class="menu-icon">&#128222;</span>呼叫记录</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+
+        <!-- ========== Dashboard ========== -->
+        <div id="page-dashboard" class="page active">
+            <div class="stats-grid">
+                <div class="stat-card cyan"><div class="num" id="stat-personnel">-</div><div class="label">在岗人员</div></div>
+                <div class="stat-card orange"><div class="num" id="stat-pending">-</div><div class="label">待处理工单</div></div>
+                <div class="stat-card green"><div class="num" id="stat-processing">-</div><div class="label">处理中工单</div></div>
+                <div class="stat-card red"><div class="num" id="stat-lines">-</div><div class="label">产线数量</div></div>
+            </div>
+            <div class="card">
+                <div class="card-title"><span class="icon">&#9776;</span>最近工单</div>
+                <table>
+                    <thead><tr><th>工单号</th><th>类型</th><th>警报级别</th><th>状态</th><th>优先级</th><th>创建时间</th></tr></thead>
+                    <tbody id="dashboard-orders"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========== Dispatch ========== -->
+        <div id="page-dispatch" class="page">
+            <div class="dispatch-grid">
+                <div class="dispatch-action-card auto">
+                    <div class="top-bar"></div>
+                    <h3>&#9654; 自动派遣</h3>
+                    <p>选择待处理工单，系统根据派遣链规则自动分配最优人员</p>
+                    <div class="form-row">
+                        <div class="form-group" style="flex:1">
+                            <label>选择工单</label>
+                            <select id="disp-auto-wo"><option value="">选择待处理工单</option></select>
+                        </div>
+                        <div class="form-group" style="align-self:flex-end">
+                            <button class="btn btn-primary" onclick="autoDispatch()">&#9654; 执行派遣</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="dispatch-action-card manual">
+                    <div class="top-bar"></div>
+                    <h3>&#9998; 手动派遣</h3>
+                    <p>老鹰指定特定人员处理工单，覆盖自动分配结果</p>
+                    <div class="form-row">
+                        <div class="form-group" style="flex:1">
+                            <label>选择工单</label>
+                            <select id="disp-manual-wo"><option value="">选择工单</option></select>
+                        </div>
+                        <div class="form-group" style="flex:1">
+                            <label>指定人员</label>
+                            <select id="disp-manual-person"><option value="">选择人员</option></select>
+                        </div>
+                        <div class="form-group" style="align-self:flex-end">
+                            <button class="btn btn-warning" onclick="manualDispatch()">&#9998; 指定派遣</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="dispatch-action-card fallback">
+                    <div class="top-bar"></div>
+                    <h3>&#9888; 兜底派遣</h3>
+                    <p>正常派遣无人可用时，按优先级释放排除池人员</p>
+                    <div class="form-row">
+                        <div class="form-group" style="flex:1">
+                            <label>选择工单</label>
+                            <select id="disp-fb-wo"><option value="">选择工单</option></select>
+                        </div>
+                        <div class="form-group" style="align-self:flex-end">
+                            <button class="btn btn-danger" onclick="fallbackDispatch()">&#9888; 兜底派遣</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title"><span class="icon">&#128196;</span>派遣日志</div>
+                <button class="btn btn-sm btn-primary" onclick="loadDispatchLogs()" style="margin-bottom:14px">刷新日志</button>
+                <table>
+                    <thead><tr><th>工单ID</th><th>人员ID</th><th>类型</th><th>轮次</th><th>呼叫次数</th><th>结果</th><th>派遣时间</th></tr></thead>
+                    <tbody id="dispatch-log-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========== Work Orders ========== -->
+        <div id="page-work-orders" class="page">
+            <!-- 模拟工单（模拟生产系统写入） -->
+            <div class="card">
+                <div class="card-title"><span class="icon">+</span>模拟工单 <span style="font-size:11px;color:var(--text-muted);">（模拟生产系统写入的工单：终端/一级预警等）</span></div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>工单类型</label>
+                        <select id="sim-wo-type">
+                            <option value="terminal">终端</option>
+                            <option value="primary">一级预警</option>
+                            <option value="secondary">二级预警</option>
+                            <option value="oba">OBA</option>
+                            <option value="oqc">OQC</option>
+                            <option value="special">特殊</option>
+                            <option value="maintenance">保养</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>来源</label><input id="sim-wo-source" placeholder="报警系统/终端设备"></div>
+                    <div class="form-group">
+                        <label>警报级别</label>
+                        <select id="sim-wo-alert">
+                            <option value="normal">普通</option>
+                            <option value="urgent">紧急</option>
+                            <option value="critical">严重</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>机种</label><input type="text" id="sim-wo-model-disp" readonly class="form-readonly" placeholder="选择线体后自动填入"><input type="hidden" id="sim-wo-model" value=""></div>
+                    <div class="form-group"><label>优先级(1-10)</label><input id="sim-wo-priority" type="number" value="5" min="1" max="10"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>描述</label><input id="sim-wo-desc" placeholder="工单描述" style="width:260px"></div>
+                    <div class="form-group">
+                        <label>区域</label>
+                        <select id="sim-wo-area" onchange="loadSimWoLiness()"><option value="">选择区域</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>线体</label>
+                        <select id="sim-wo-line" onchange="synLineModelStations('sim-wo')"><option value="">选择线体</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>站别</label>
+                        <select id="sim-wo-station"><option value="">选择站别</option></select>
+                    </div>
+                    <div class="form-group" style="align-self:flex-end">
+                        <button class="btn btn-primary" onclick="createSimWorkOrder()">创建模拟工单</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 自主工单（正式上线后保留使用） -->
+            <div class="card" style="border-left:3px solid var(--success)">
+                <div class="card-title"><span class="icon">+</span>自主工单 <span style="font-size:11px;color:var(--text-muted);">（手动创建，正式上线后保留使用）</span></div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>工单类型</label>
+                        <input value="自主" readonly style="background:var(--bg-card);color:var(--success);border-color:var(--success);font-weight:600;cursor:default">
+                    </div>
+                    <div class="form-group"><label>机种</label><input type="text" id="self-wo-model-disp" readonly class="form-readonly" placeholder="选择线体后自动填入"><input type="hidden" id="self-wo-model" value=""></div>
+                    <div class="form-group"><label>描述</label><input id="self-wo-desc" placeholder="自主工单描述" style="width:260px"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>区域</label>
+                        <select id="self-wo-area" onchange="loadSelfWoLiness()"><option value="">选择区域</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>线体</label>
+                        <select id="self-wo-line" onchange="synLineModelStations('self-wo')"><option value="">选择线体</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>站别</label>
+                        <select id="self-wo-station"><option value="">选择站别</option></select>
+                    </div>
+                    <div class="form-group" style="align-self:flex-end">
+                        <button class="btn btn-success" onclick="createSelfWorkOrder()" style="background:var(--success);color:#000;font-weight:600">创建自主工单</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="toolbar">
+                    <div class="card-title" style="margin:0;border:0;padding:0"><span class="icon">&#9776;</span>工单列表</div>
+                    <div class="filters">
+                        <select id="wo-filter-status" onchange="loadWorkOrders()">
+                            <option value="">全部状态</option>
+                            <option value="pending">待处理</option>
+                            <option value="dispatched">已派遣</option>
+                            <option value="arrived">已到达</option>
+                            <option value="processing">处理中</option>
+                            <option value="closed">已关闭</option>
+                            <option value="rejected">已拒绝</option>
+                        </select>
+                        <button class="btn btn-sm btn-primary" onclick="loadWorkOrders()">刷新</button>
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>工单号</th><th>类型</th><th>警报</th><th>来源</th><th>状态</th><th>优先级</th><th>指派</th><th>创建时间</th><th>操作</th></tr></thead>
+                    <tbody id="wo-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========== Exclusion ========== -->
+        <div id="page-exclusion" class="page">
+            <div class="card">
+                <div class="card-title"><span class="icon">&#9673;</span>排除池概览</div>
+                <button class="btn btn-sm btn-primary" onclick="loadExclusion()" style="margin-bottom:16px">刷新</button>
+                <div class="stats-grid">
+                    <div class="stat-card orange"><div class="num" id="ex-eagle">-</div><div class="label">老鹰替换中</div></div>
+                    <div class="stat-card cyan"><div class="num" id="ex-dispatch">-</div><div class="label">派遣中</div></div>
+                    <div class="stat-card red"><div class="num" id="ex-not-disp">-</div><div class="label">不可派遣</div></div>
+                    <div class="stat-card orange"><div class="num" id="ex-meal">-</div><div class="label">用餐中</div></div>
+                    <div class="stat-card red"><div class="num" id="ex-not-attend">-</div><div class="label">未刷卡</div></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title"><span class="icon">&#10003;</span>可派遣人员</div>
+                <button class="btn btn-sm btn-primary" onclick="loadEligible()" style="margin-bottom:12px">查询</button>
+                <div id="eligible-list" style="font-size:13px;color:var(--text-secondary);">点击查询获取可派遣人员列表</div>
+            </div>
+        </div>
+
+        <!-- ========== Rejection ========== -->
+        <div id="page-rejection" class="page">
+            <!-- 执行拒单 -->
+            <div class="card" style="border-left:3px solid var(--danger)">
+                <div class="card-title"><span class="icon">&#10007;</span>执行拒单</div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:1">
+                        <label>选择工单</label>
+                        <select id="rej-exec-wo" onchange="autoFillRejectPersonnel()"><option value="">选择工单</option></select>
+                    </div>
+                    <div class="form-group" style="flex:1">
+                        <label>拒单类型</label>
+                        <select id="rej-exec-type">
+                            <option value="personnel">人员拒单</option>
+                            <option value="eagle">老鹰拒单</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:1">
+                        <label>拒单人员</label>
+                        <input type="text" id="rej-exec-personnel-disp" readonly class="form-readonly" placeholder="选择工单后自动填入">
+                        <input type="hidden" id="rej-exec-personnel" value="">
+                    </div>
+                    <div class="form-group" style="flex:1">
+                        <label>知会人员</label>
+                        <select id="rej-exec-noted"><option value="">选择人员</option></select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:1"><label>拒单原因</label><input id="rej-exec-reason" placeholder="填写拒单原因"></div>
+                    <div class="form-group" style="align-self:flex-end">
+                        <button class="btn btn-danger" onclick="executeRejection()">执行拒单</button>
+                    </div>
+                </div>
+            </div>
+            <!-- 查询拒单记录 -->
+            <div class="card">
+                <div class="card-title"><span class="icon">&#128196;</span>拒单记录查询</div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:1">
+                        <label>选择工单</label>
+                        <select id="rej-wo"><option value="">选择工单</option></select>
+                    </div>
+                    <div class="form-group" style="align-self:flex-end">
+                        <button class="btn btn-primary" onclick="loadRejections()">查询</button>
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>工单ID</th><th>人员ID</th><th>拒绝类型</th><th>原因</th><th>需升级</th><th>时间</th></tr></thead>
+                    <tbody id="rejection-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========== Support ========== -->
+        <div id="page-support" class="page">
+            <div class="card">
+                <div class="card-title"><span class="icon">&#9733;</span>请求支援</div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:1">
+                        <label>工单</label>
+                        <select id="sup-wo"><option value="">选择工单</option></select>
+                    </div>
+                    <div class="form-group" style="flex:1">
+                        <label>请求人</label>
+                        <select id="sup-requester"><option value="">选择人员</option></select>
+                    </div>
+                    <div class="form-group" style="flex:1">
+                        <label>原因</label>
+                        <input id="sup-reason" placeholder="需要支援的原因">
+                    </div>
+                    <div class="form-group" style="align-self:flex-end">
+                        <button class="btn btn-warning" onclick="requestSupport()">请求支援</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title"><span class="icon">&#9201;</span>超时工单检查</div>
+                <button class="btn btn-sm btn-primary" onclick="checkSupportTimeout()" style="margin-bottom:12px">检查超时工单</button>
+                <div id="timeout-result" style="font-size:13px;color:var(--text-secondary);">点击按钮检查需要支援的超时工单</div>
+            </div>
+            <!-- 支援记录列表 -->
+            <div class="card">
+                <div class="card-title"><span class="icon">&#128203;</span>支援记录</div>
+                <div class="toolbar">
+                    <div class="filters">
+                        <select id="sup-filter-status" onchange="loadSupportRecords()">
+                            <option value="">全部状态</option>
+                            <option value="pending">待处理</option>
+                            <option value="dispatched">已派遣</option>
+                            <option value="completed">已完成</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-sm btn-primary" onclick="loadSupportRecords()">刷新</button>
+                </div>
+                <table>
+                    <thead><tr><th>工单号</th><th>请求人</th><th>支援人员</th><th>原因</th><th>状态</th><th>请求时间</th><th>操作</th></tr></thead>
+                    <tbody id="support-record-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========== Call Records ========== -->
+        <div id="page-call-records" class="page">
+            <div class="card">
+                <div class="card-title"><span class="icon">&#128222;</span>呼叫记录</div>
+                <div class="toolbar">
+                    <div class="filters">
+                        <select id="call-filter-wo" onchange="loadCallRecords()">
+                            <option value="">全部工单</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-sm btn-primary" onclick="loadCallRecords()">刷新</button>
+                </div>
+                <table>
+                    <thead><tr><th>派遣日志ID</th><th>呼叫方式</th><th>呼叫时间</th><th>呼叫结果</th><th>通话时长(秒)</th></tr></thead>
+                    <tbody id="call-record-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+        <h3 id="modal-title"></h3>
+        <div id="modal-body"></div>
+        <div class="modal-actions">
+            <button class="btn btn-primary" onclick="closeModal()">关闭</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API = '';
+let allWoModels = [];
+let rejectOrders = [];
+let rejectPersonnel = [];
+
+async function api(path, opts = {}) {
+    const url = API + path;
+    const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json', ...opts.headers },
+        ...opts,
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: res.statusText }));
+        throw new Error(err.detail || JSON.stringify(err));
+    }
+    return res.json();
+}
+
+function toast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+}
+
+function badge(status) {
+    const map = {
+        idle: '空闲', on_dispatch: '派遣中', eagle_replace: '老鹰替换', meal: '用餐',
+        not_attended: '未刷卡', not_dispatchable: '不可派遣',
+        pending: '待处理', dispatched: '已派遣', arrived: '已到达',
+        processing: '处理中', support_needed: '需支援', closed: '已关闭', rejected: '已拒绝',
+        MP: 'MP', NPI: 'NPI', DOWN: 'DOWN',
+        auto: '自动', manual: '手动', fallback: '兜底', support: '支援',
+        personnel: '人员', eagle: '老鹰',
+        engineer: '工程师', sdu: 'SDU', lead: 'Lead',
+    };
+    return `<span class="badge badge-${status}">${map[status] || status}</span>`;
+}
+
+function timeStr(t) { return t ? new Date(t).toLocaleString('zh-CN') : '-'; }
+function uuidShort(id) { return id ? id.substring(0, 8) + '...' : '-'; }
+function selVal(id) { return document.getElementById(id).value || null; }
+
+function alertBadge(level) {
+    const labels = { normal: '普通', urgent: '紧急', critical: '严重' };
+    return `<span class="alert-indicator"><span class="alert-dot ${level}"></span>${labels[level] || level}</span>`;
+}
+
+function priorityBar(p) {
+    const maxBars = 10;
+    const cls = p >= 8 ? 'high' : p >= 5 ? 'medium' : '';
+    let html = '<span class="priority-bar">';
+    for (let i = 1; i <= maxBars; i++) {
+        html += `<span class="bar ${i <= p ? 'filled ' + cls : ''}"></span>`;
+    }
+    html += ` ${p}</span>`;
+    return html;
+}
+
+// Page switching
+document.querySelectorAll('.menu-item').forEach(item => {
+    item.addEventListener('click', () => {
+        document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        item.classList.add('active');
+        const page = item.dataset.page;
+        document.getElementById('page-' + page).classList.add('active');
+        const loaders = {
+            dashboard: loadDashboard, dispatch: loadDispatchPage,
+            'work-orders': () => { loadWoAreas(); loadWoModels(); loadWorkOrders(); },
+            exclusion: loadExclusion,
+            rejection: loadRejectionPage, support: loadSupportPage,
+            'call-records': loadCallRecordsPage,
+        };
+        if (loaders[page]) loaders[page]();
+    });
+});
+
+// Modal
+function showModal(title, bodyHtml) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').innerHTML = bodyHtml;
+    document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); }
+document.getElementById('modal-overlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+
+// Dashboard
+async function loadDashboard() {
+    try {
+        const [personnel, pending, processing, lines, orders] = await Promise.all([
+            api('/personnel?status=1').catch(() => []),
+            api('/work-orders?status=pending').catch(() => []),
+            api('/work-orders?status=processing').catch(() => []),
+            api('/lines').catch(() => []),
+            api('/work-orders').catch(() => []),
+        ]);
+        document.getElementById('stat-personnel').textContent = personnel.length;
+        document.getElementById('stat-pending').textContent = pending.length;
+        document.getElementById('stat-processing').textContent = processing.length;
+        document.getElementById('stat-lines').textContent = lines.length;
+        const tbody = document.getElementById('dashboard-orders');
+        if (!orders.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">暂无工单</td></tr>'; return; }
+        tbody.innerHTML = orders.slice(0, 10).map(o => `
+            <tr>
+                <td style="font-weight:600">${o.order_no}</td>
+                <td>${typeName(o.order_type)}</td>
+                <td>${alertBadge(o.alert_level)}</td>
+                <td>${badge(o.status)}</td>
+                <td>${priorityBar(o.priority)}</td>
+                <td style="color:var(--text-muted)">${timeStr(o.created_at)}</td>
+            </tr>
+        `).join('');
+    } catch (e) { toast('加载仪表盘失败: ' + e.message, 'error'); }
+}
+
+// ---- 工单类型中文映射 ----
+const WO_TYPE_MAP = {
+    terminal: '终端', primary: '一级预警', secondary: '二级预警',
+    oba: 'OBA', oqc: 'OQC', special: '特殊', maintenance: '保养',
+    self_service: '自主',
+};
+function typeName(t) { return WO_TYPE_MAP[t] || t; }
+
+// ---- 区域 / 机种 / 站别 加载（同时填充模拟工单和自主工单表单） ----
+async function loadWoAreas() {
+    try {
+        const areas = await api('/areas');
+        ['sim-wo-area','self-wo-area'].forEach(id => {
+            const sel = document.getElementById(id);
+            sel.innerHTML = '<option value="">选择区域</option>';
+            areas.forEach(a => { sel.innerHTML += `<option value="${a.id}">${a.name}</option>`; });
+        });
+    } catch (e) { console.error('loadWoAreas failed:', e); }
+}
+async function loadWoModels() {
+    allWoModels = [];
+    try {
+        allWoModels = await api('/models');
+    } catch (e) { console.error('loadWoModels failed:', e); }
+}
+async function loadWoStations() {
+    // 站别现在由选线体时按机种联动加载，此处保留用于其他页面
+}
+
+// ---- 模拟工单线体联动 ----
+async function loadSimWoLiness() {
+    const areaId = selVal('sim-wo-area');
+    const sel = document.getElementById('sim-wo-line');
+    sel.innerHTML = '<option value="">选择线体</option>';
+    // 清除机种和站别
+    document.getElementById('sim-wo-model-disp').value = '';
+    document.getElementById('sim-wo-model').value = '';
+    document.getElementById('sim-wo-station').innerHTML = '<option value="">选择线体后自动填入</option>';
+    if (!areaId) return;
+    try {
+        const lines = await api('/lines?area_id=' + areaId);
+        lines.forEach(l => { sel.innerHTML += `<option value="${l.id}" data-model="${l.model_id || ''}">${l.line_code}</option>`; });
+    } catch (e) { console.error('loadSimWoLiness failed:', e); }
+}
+
+// ---- 自主工单线体联动 ----
+async function loadSelfWoLiness() {
+    const areaId = selVal('self-wo-area');
+    const sel = document.getElementById('self-wo-line');
+    sel.innerHTML = '<option value="">选择线体</option>';
+    // 清除机种和站别
+    document.getElementById('self-wo-model-disp').value = '';
+    document.getElementById('self-wo-model').value = '';
+    document.getElementById('self-wo-station').innerHTML = '<option value="">选择线体后自动填入</option>';
+    if (!areaId) return;
+    try {
+        const lines = await api('/lines?area_id=' + areaId);
+        lines.forEach(l => { sel.innerHTML += `<option value="${l.id}" data-model="${l.model_id || ''}">${l.line_code}</option>`; });
+    } catch (e) { console.error('loadSelfWoLiness failed:', e); }
+}
+
+// ---- 选择线体后自动填充机种并加载该机种下的站别 ----
+async function synLineModelStations(prefix) {
+    const lineSel = document.getElementById(prefix + '-line');
+    const lineId = lineSel.value;
+    // 清除站别
+    const stationSel = document.getElementById(prefix + '-station');
+    stationSel.innerHTML = '<option value="">选择站别</option>';
+    document.getElementById(prefix + '-model-disp').value = '';
+    document.getElementById(prefix + '-model').value = '';
+    if (!lineId) return;
+    
+    const selectedOpt = lineSel.options[lineSel.selectedIndex];
+    const modelId = selectedOpt?.dataset.model;
+    if (!modelId) { stationSel.innerHTML = '<option value="">该线体未绑定机种</option>'; return; }
+    
+    // 自动填充机种
+    const model = allWoModels.find(m => m.id === modelId);
+    if (model) {
+        document.getElementById(prefix + '-model-disp').value = model.model_name + (model.english_name ? ' (' + model.english_name + ')' : '');
+        document.getElementById(prefix + '-model').value = model.id;
+    }
+    
+    // 加载该机种下的站别
+    try {
+        const stations = await api('/models/' + modelId + '/stations');
+        if (stations.length) {
+            stations.forEach(s => {
+                stationSel.innerHTML += `<option value="${s.station_id}">${s.station_name || s.station_code}</option>`;
+            });
+        } else {
+            stationSel.innerHTML = '<option value="">该机种未绑定站别</option>';
+        }
+    } catch (e) { console.error('synLineModelStations failed:', e); }
+}
+
+// ---- 创建模拟工单 ----
+async function createSimWorkOrder() {
+    try {
+        const data = {
+            order_type: document.getElementById('sim-wo-type').value,
+            source: document.getElementById('sim-wo-source').value,
+            alert_level: document.getElementById('sim-wo-alert').value,
+            model_id: selVal('sim-wo-model'),
+            priority: parseInt(document.getElementById('sim-wo-priority').value) || 5,
+            description: document.getElementById('sim-wo-desc').value || null,
+            line_id: selVal('sim-wo-line'), station_id: selVal('sim-wo-station'), area_id: selVal('sim-wo-area'),
+        };
+        if (!data.source) { toast('来源必填', 'error'); return; }
+        await api('/work-orders', { method: 'POST', body: data });
+        toast('模拟工单创建成功', 'success');
+        loadWorkOrders();
+    } catch (e) { toast('创建失败: ' + e.message, 'error'); }
+}
+
+// ---- 创建自主工单 ----
+async function createSelfWorkOrder() {
+    try {
+        const data = {
+            order_type: 'self_service',
+            source: '手动创建',
+            alert_level: 'normal',
+            model_id: selVal('self-wo-model'),
+            priority: 5,
+            description: document.getElementById('self-wo-desc').value || null,
+            line_id: selVal('self-wo-line'), station_id: selVal('self-wo-station'), area_id: selVal('self-wo-area'),
+        };
+        await api('/work-orders', { method: 'POST', body: data });
+        toast('自主工单创建成功', 'success');
+        loadWorkOrders();
+    } catch (e) { toast('创建失败: ' + e.message, 'error'); }
+}
+
+async function loadWorkOrders() {
+    try {
+        const status = selVal('wo-filter-status');
+        let url = '/work-orders';
+        if (status) url += '?status=' + status;
+        const list = await api(url);
+        const tbody = document.getElementById('wo-list');
+        if (!list.length) { tbody.innerHTML = '<tr><td colspan="9" class="empty">暂无工单</td></tr>'; return; }
+        tbody.innerHTML = list.map(o => `
+            <tr>
+                <td style="font-weight:600">${o.order_no}</td>
+                <td>${typeName(o.order_type)}</td>
+                <td>${alertBadge(o.alert_level)}</td>
+                <td>${o.source}</td>
+                <td>${badge(o.status)}</td>
+                <td>${priorityBar(o.priority)}</td>
+                <td>${o.assigned_to ? uuidShort(o.assigned_to) : '-'}</td>
+                <td style="color:var(--text-muted)">${timeStr(o.created_at)}</td>
+                <td class="btn-group">
+                    ${o.status === 'dispatched' ? `<button class="btn btn-sm btn-success" onclick="woAction('${o.id}','arrive')">到达</button>` : ''}
+                    ${o.status === 'arrived' ? `<button class="btn btn-sm btn-primary" onclick="woAction('${o.id}','process')">处理</button>` : ''}
+                    ${['arrived','processing'].includes(o.status) ? `<button class="btn btn-sm btn-danger" onclick="woAction('${o.id}','close')">关闭</button>` : ''}
+                </td>
+            </tr>
+        `).join('');
+    } catch (e) { toast('加载工单失败: ' + e.message, 'error'); }
+}
+
+async function woAction(id, action) {
+    try {
+        await api(`/work-orders/${id}/${action}`, { method: 'POST' });
+        toast(`工单${action === 'arrive' ? '到达' : action === 'process' ? '处理中' : '关闭'}成功`, 'success');
+        loadWorkOrders();
+    } catch (e) { toast('操作失败: ' + e.message, 'error'); }
+}
+
+// Dispatch
+async function loadDispatchPage() {
+    try {
+        const [orders, personnel] = await Promise.all([
+            api('/work-orders').catch(() => []),
+            api('/personnel?status=1').catch(() => []),
+        ]);
+        const pendingOrders = orders.filter(o => o.status === 'pending');
+        const allOrders = orders.filter(o => ['pending','dispatched'].includes(o.status));
+
+        const sel1 = document.getElementById('disp-auto-wo');
+        sel1.innerHTML = '<option value="">选择待处理工单</option>';
+        pendingOrders.forEach(o => { sel1.innerHTML += `<option value="${o.id}">${o.order_no} (${typeName(o.order_type)}) [P${o.priority}]</option>`; });
+
+        const sel2 = document.getElementById('disp-manual-wo');
+        sel2.innerHTML = '<option value="">选择工单</option>';
+        allOrders.forEach(o => { sel2.innerHTML += `<option value="${o.id}">${o.order_no} (${o.status})</option>`; });
+
+        const sel3 = document.getElementById('disp-manual-person');
+        sel3.innerHTML = '<option value="">选择人员</option>';
+        personnel.forEach(p => { sel3.innerHTML += `<option value="${p.id}">${p.name} (${p.job_id || '-'})</option>`; });
+
+        const sel4 = document.getElementById('disp-fb-wo');
+        sel4.innerHTML = '<option value="">选择工单</option>';
+        pendingOrders.forEach(o => { sel4.innerHTML += `<option value="${o.id}">${o.order_no}</option>`; });
+    } catch (e) { toast('加载派遣页面失败: ' + e.message, 'error'); }
+}
+
+async function autoDispatch() {
+    const woId = selVal('disp-auto-wo');
+    if (!woId) { toast('请选择工单', 'error'); return; }
+    try {
+        const result = await api(`/dispatch/auto?work_order_id=${woId}`, { method: 'POST' });
+        toast(`自动派遣成功，人员: ${result.personnel_id}`, 'success');
+        loadDispatchPage();
+    } catch (e) { toast('自动派遣失败: ' + e.message, 'error'); }
+}
+
+async function manualDispatch() {
+    const woId = selVal('disp-manual-wo');
+    const personId = selVal('disp-manual-person');
+    if (!woId || !personId) { toast('请选择工单和人员', 'error'); return; }
+    try {
+        const result = await api('/dispatch/manual', { method: 'POST', body: { work_order_id: woId, target_personnel_id: personId } });
+        toast('手动派遣成功', 'success');
+        loadDispatchPage();
+    } catch (e) { toast('手动派遣失败: ' + e.message, 'error'); }
+}
+
+async function fallbackDispatch() {
+    const woId = selVal('disp-fb-wo');
+    if (!woId) { toast('请选择工单', 'error'); return; }
+    try {
+        const result = await api(`/dispatch/fallback?work_order_id=${woId}`, { method: 'POST' });
+        toast('兜底派遣成功', 'success');
+        loadDispatchPage();
+    } catch (e) { toast('兜底派遣失败: ' + e.message, 'error'); }
+}
+
+async function loadDispatchLogs() {
+    try {
+        const orders = await api('/work-orders').catch(() => []);
+        const tbody = document.getElementById('dispatch-log-list');
+        const dispatched = orders.filter(o => o.assigned_to);
+        if (!dispatched.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty">暂无派遣记录</td></tr>'; return; }
+        tbody.innerHTML = dispatched.map(o => `
+            <tr>
+                <td style="font-family:monospace">${uuidShort(o.id)}</td>
+                <td style="font-family:monospace">${uuidShort(o.assigned_to)}</td>
+                <td>-</td><td>-</td><td>-</td>
+                <td>${badge(o.status)}</td>
+                <td style="color:var(--text-muted)">${timeStr(o.updated_at)}</td>
+            </tr>
+        `).join('');
+    } catch (e) { toast('加载日志失败: ' + e.message, 'error'); }
+}
+
+// Exclusion
+async function loadExclusion() {
+    try {
+        const data = await api('/exclusion');
+        document.getElementById('ex-eagle').textContent = (data.eagle_replace || []).length;
+        document.getElementById('ex-dispatch').textContent = (data.on_dispatch || []).length;
+        document.getElementById('ex-not-disp').textContent = (data.not_dispatchable || []).length;
+        document.getElementById('ex-meal').textContent = (data.meal_time || []).length;
+        document.getElementById('ex-not-attend').textContent = (data.not_attended || []).length;
+    } catch (e) { toast('加载排除池失败: ' + e.message, 'error'); }
+}
+
+async function loadEligible() {
+    try {
+        const ids = await api('/exclusion/eligible');
+        const el = document.getElementById('eligible-list');
+        if (!ids.length) { el.innerHTML = '<p>当前无可用人员</p>'; return; }
+        el.innerHTML = `<p>共 <b style="color:var(--success)">${ids.length}</b> 名可派遣人员</p><p style="font-size:12px;color:var(--text-muted);margin-top:4px;font-family:monospace">${ids.map(id => id.substring(0, 8)).join(', ')}...</p>`;
+    } catch (e) { toast('查询失败: ' + e.message, 'error'); }
+}
+
+// Rejection
+async function loadRejectionPage() {
+    try {
+        const [orders, personnel] = await Promise.all([
+            api('/work-orders').catch(() => []),
+            api('/personnel?status=1').catch(() => []),
+        ]);
+        rejectOrders = orders;
+        rejectPersonnel = personnel;
+        // query select
+        const sel = document.getElementById('rej-wo');
+        sel.innerHTML = '<option value="">选择工单</option>';
+        orders.forEach(o => { sel.innerHTML += `<option value="${o.id}">${o.order_no} (${o.status})</option>`; });
+        // exec selects
+        const selExecWo = document.getElementById('rej-exec-wo');
+        selExecWo.innerHTML = '<option value="">选择工单</option>';
+        orders.filter(o => ['dispatched','arrived','processing'].includes(o.status)).forEach(o => {
+            selExecWo.innerHTML += `<option value="${o.id}" data-assigned="${o.assigned_to || ''}">${o.order_no} (${o.status}) [${typeName(o.order_type)}]</option>`;
+        });
+        // 拒单人员由选择工单时自动填入
+        document.getElementById('rej-exec-personnel-disp').value = '';
+        document.getElementById('rej-exec-personnel').value = '';
+        // 知会人员
+        const selExecN = document.getElementById('rej-exec-noted');
+        selExecN.innerHTML = '<option value="">选择人员</option>';
+        personnel.forEach(p => { selExecN.innerHTML += `<option value="${p.id}">${p.name} (${p.job_id || '-'})</option>`; });
+    } catch (e) {}
+}
+
+// 选择工单后自动填入当前分配的拒单人员
+function autoFillRejectPersonnel() {
+    const woSel = document.getElementById('rej-exec-wo');
+    const selectedOpt = woSel.options[woSel.selectedIndex];
+    const assignedId = selectedOpt?.dataset.assigned;
+    document.getElementById('rej-exec-personnel-disp').value = '';
+    document.getElementById('rej-exec-personnel').value = '';
+    if (!assignedId) {
+        document.getElementById('rej-exec-personnel-disp').value = '该工单未分配人员';
+        return;
+    }
+    const person = rejectPersonnel.find(p => p.id === assignedId);
+    if (person) {
+        document.getElementById('rej-exec-personnel-disp').value = person.name + ' (' + (person.job_id || '-') + ')';
+        document.getElementById('rej-exec-personnel').value = person.id;
+    } else {
+        document.getElementById('rej-exec-personnel-disp').value = '人员ID: ' + assignedId.substring(0, 8) + '...';
+        document.getElementById('rej-exec-personnel').value = assignedId;
+    }
+}
+
+async function executeRejection() {
+    const woId = selVal('rej-exec-wo');
+    const rejType = document.getElementById('rej-exec-type').value;
+    const personnelId = selVal('rej-exec-personnel');
+    const notedId = selVal('rej-exec-noted');
+    const reason = document.getElementById('rej-exec-reason').value;
+    if (!woId || !reason) { toast('请选择工单并填写拒单原因', 'error'); return; }
+    try {
+        const body = {
+            work_order_id: woId,
+            personnel_id: personnelId || null,
+            reason: reason,
+            noted_personnel: notedId || null,
+        };
+        const endpoint = rejType === 'eagle' ? '/rejection/eagle' : '/rejection/personnel';
+        await api(endpoint, { method: 'POST', body });
+        toast('拒单操作成功', 'success');
+        document.getElementById('rej-exec-reason').value = '';
+        loadRejectionPage();
+    } catch (e) { toast('拒单失败: ' + e.message, 'error'); }
+}
+
+async function loadRejections() {
+    const woId = selVal('rej-wo');
+    if (!woId) { toast('请选择工单', 'error'); return; }
+    try {
+        const list = await api(`/rejection/${woId}`);
+        const tbody = document.getElementById('rejection-list');
+        if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">暂无拒单记录</td></tr>'; return; }
+        tbody.innerHTML = list.map(r => `
+            <tr>
+                <td style="font-family:monospace">${uuidShort(r.work_order_id)}</td>
+                <td style="font-family:monospace">${uuidShort(r.personnel_id)}</td>
+                <td>${badge(r.reject_type)}</td>
+                <td>${r.reject_reason}</td>
+                <td>${r.escalation_required ? '<span style="color:var(--danger);font-weight:700">是</span>' : '否'}</td>
+                <td style="color:var(--text-muted)">${timeStr(r.rejected_at)}</td>
+            </tr>
+        `).join('');
+    } catch (e) { toast('查询拒单失败: ' + e.message, 'error'); }
+}
+
+// Support
+async function loadSupportPage() {
+    try {
+        const [orders, personnel] = await Promise.all([
+            api('/work-orders').catch(() => []),
+            api('/personnel?status=1').catch(() => []),
+        ]);
+        const sel1 = document.getElementById('sup-wo');
+        sel1.innerHTML = '<option value="">选择工单</option>';
+        orders.forEach(o => { sel1.innerHTML += `<option value="${o.id}">${o.order_no} (${o.status})</option>`; });
+        const sel2 = document.getElementById('sup-requester');
+        sel2.innerHTML = '<option value="">选择人员</option>';
+        personnel.forEach(p => { sel2.innerHTML += `<option value="${p.id}">${p.name} (${p.job_id || '-'})</option>`; });
+        // Also load support records
+        loadSupportRecords();
+    } catch (e) {}
+}
+
+async function requestSupport() {
+    const woId = selVal('sup-wo');
+    const reqId = selVal('sup-requester');
+    const reason = document.getElementById('sup-reason').value;
+    if (!woId || !reqId || !reason) { toast('所有字段必填', 'error'); return; }
+    try {
+        await api('/support/request', { method: 'POST', body: { work_order_id: woId, requester_id: reqId, reason } });
+        toast('支援请求已发送', 'success');
+        document.getElementById('sup-reason').value = '';
+        loadSupportRecords();
+    } catch (e) { toast('请求失败: ' + e.message, 'error'); }
+}
+
+async function checkSupportTimeout() {
+    try {
+        const result = await api('/support/check-timeout');
+        const el = document.getElementById('timeout-result');
+        if (Array.isArray(result) && result.length) {
+            el.innerHTML = `<p>发现 <b style="color:var(--danger)">${result.length}</b> 个超时工单需要支援</p>`;
+        } else {
+            el.innerHTML = '<p style="color:var(--success)">当前无超时工单</p>';
+        }
+    } catch (e) { toast('检查失败: ' + e.message, 'error'); }
+}
+
+async function loadSupportRecords() {
+    try {
+        const status = selVal('sup-filter-status');
+        let url = '/support/records?limit=100';
+        if (status) url += '&status=' + status;
+        const list = await api(url);
+        const tbody = document.getElementById('support-record-list');
+        if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty">暂无支援记录</td></tr>'; return; }
+        tbody.innerHTML = list.map(r => `
+            <tr>
+                <td style="font-weight:600">${r.order_no || uuidShort(r.work_order_id)}</td>
+                <td>${r.requester_name || '-'}</td>
+                <td>${r.support_personnel_name || '-'}</td>
+                <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.support_reason || '-'}</td>
+                <td>${badge(r.status)}</td>
+                <td style="color:var(--text-muted)">${timeStr(r.requested_at)}</td>
+                <td class="btn-group">
+                    ${r.status === 'pending' ? `<button class="btn btn-sm btn-primary" onclick="dispatchSupportRecord('${r.id}')">派遣</button>` : ''}
+                    ${r.status === 'dispatched' ? `<button class="btn btn-sm btn-success" onclick="completeSupportRecord('${r.id}')">完成</button>` : ''}
+                </td>
+            </tr>
+        `).join('');
+    } catch (e) { toast('加载支援记录失败: ' + e.message, 'error'); }
+}
+
+async function dispatchSupportRecord(supportId) {
+    try {
+        await api(`/support/${supportId}/dispatch`, { method: 'POST' });
+        toast('支援派遣成功', 'success');
+        loadSupportRecords();
+    } catch (e) { toast('派遣失败: ' + e.message, 'error'); }
+}
+
+async function completeSupportRecord(supportId) {
+    try {
+        await api(`/support/${supportId}/complete`, { method: 'POST' });
+        toast('支援已完成', 'success');
+        loadSupportRecords();
+    } catch (e) { toast('完成操作失败: ' + e.message, 'error'); }
+}
+
+// Call Records
+async function loadCallRecordsPage() {
+    try {
+        const orders = await api('/work-orders').catch(() => []);
+        const sel = document.getElementById('call-filter-wo');
+        sel.innerHTML = '<option value="">全部工单</option>';
+        orders.forEach(o => { sel.innerHTML += `<option value="${o.id}">${o.order_no}</option>`; });
+        loadCallRecords();
+    } catch (e) {}
+}
+
+async function loadCallRecords() {
+    try {
+        // Get work orders with dispatch logs, then get call records
+        const orders = await api('/work-orders').catch(() => []);
+        const filterWoId = selVal('call-filter-wo');
+
+        // We need to iterate through dispatch logs for each work order
+        // Since there's no direct list endpoint for call records,
+        // we'll get call records by checking failure history for each work order
+        let allCallRecords = [];
+        const woList = filterWoId ? orders.filter(o => o.id === filterWoId) : orders;
+
+        for (const wo of woList.slice(0, 20)) {
+            try {
+                const failures = await api(`/failure/${wo.id}`);
+                // failures contains dispatch logs with call records info
+                if (Array.isArray(failures)) {
+                    failures.forEach(f => {
+                        if (f.call_records && f.call_records.length) {
+                            f.call_records.forEach(cr => {
+                                allCallRecords.push({ ...cr, order_no: wo.order_no });
+                            });
+                        }
+                    });
+                }
+            } catch (e) {}
+        }
+
+        // Also try to load recent dispatch logs directly via work orders
+        // Alternative: use a simpler approach - just show dispatch log info
+        const tbody = document.getElementById('call-record-list');
+        if (!allCallRecords.length) {
+            // Fallback: show dispatch logs as call summary
+            tbody.innerHTML = '<tr><td colspan="5" class="empty">暂无呼叫记录。呼叫记录在派遣日志产生后自动生成。</td></tr>';
+            return;
+        }
+        tbody.innerHTML = allCallRecords.map(cr => `
+            <tr>
+                <td style="font-family:monospace">${uuidShort(cr.dispatch_log_id)}</td>
+                <td>${cr.call_method === 'radio' ? '对讲机' : cr.call_method === 'phone' ? '电话' : cr.call_method}</td>
+                <td style="color:var(--text-muted)">${timeStr(cr.call_time)}</td>
+                <td>${cr.call_result === 'success' ? '<span style="color:var(--success);font-weight:600">成功</span>' : cr.call_result === 'no_answer' ? '<span style="color:var(--warning);font-weight:600">无应答</span>' : '<span style="color:var(--danger);font-weight:600">失败</span>'}</td>
+                <td>${cr.duration_sec || '-'}</td>
+            </tr>
+        `).join('');
+    } catch (e) { toast('加载呼叫记录失败: ' + e.message, 'error'); }
+}
+
+// Init
+loadDashboard();
+loadWoAreas();
+loadWoModels();
+loadWoStations();
+</script>
+</body>
+</html>

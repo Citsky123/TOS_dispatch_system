@@ -1,0 +1,2488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙</text></svg>">
+    <title>TOS 派遣系统 - 系统管理</title>
+    <style>
+        :root {
+            --bg-primary: #f4f6f9;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-input: #f7f8fa;
+            --bg-sidebar: #1b2a4a;
+            --bg-sidebar-hover: #253a5e;
+            --bg-sidebar-active: rgba(0, 180, 216, 0.15);
+            --border: #e2e8f0;
+            --border-focus: #00b4d8;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --text-sidebar: #8ba3c4;
+            --text-sidebar-active: #00b4d8;
+            --accent: #00b4d8;
+            --accent-hover: #0096c7;
+            --accent-light: rgba(0, 180, 216, 0.08);
+            --accent-glow: rgba(0, 180, 216, 0.2);
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.08);
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.08);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.08);
+            --info: #3b82f6;
+            --info-bg: rgba(59, 130, 246, 0.08);
+            --purple: #8b5cf6;
+            --purple-bg: rgba(139, 92, 246, 0.08);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 1px 3px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.06);
+            --shadow-md: 0 4px 16px rgba(0,0,0,.06);
+            --shadow-lg: 0 12px 40px rgba(0,0,0,.08);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Microsoft YaHei", sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 0 28px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-left { display: flex; align-items: center; gap: 14px; }
+        .logo {
+            width: 34px; height: 34px;
+            background: linear-gradient(135deg, #1b2a4a, #00b4d8);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 13px; color: #fff;
+        }
+        .header h1 { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+        .header h1 span { color: var(--accent); }
+        .header .subtitle { font-size: 11px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; }
+        .nav-links { display: flex; gap: 4px; }
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            transition: all .2s;
+            font-weight: 500;
+        }
+        .nav-links a:hover { color: var(--text-primary); background: var(--accent-light); }
+        .nav-links a.active { color: var(--accent); background: var(--accent-light); font-weight: 600; }
+
+        /* ===== Layout ===== */
+        .layout { display: flex; min-height: calc(100vh - 56px); }
+
+        /* ===== Sidebar ===== */
+        .sidebar {
+            width: 220px;
+            background: var(--bg-sidebar);
+            padding: 20px 0;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+        .menu-group { margin-bottom: 8px; }
+        .menu-title {
+            padding: 10px 22px;
+            font-size: 10px;
+            color: rgba(139, 163, 196, .6);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+        .menu-item {
+            padding: 10px 22px 10px 26px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-sidebar);
+            transition: all .15s;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+        .menu-item:hover { background: var(--bg-sidebar-hover); color: #c8d6e5; }
+        .menu-item.active {
+            background: var(--bg-sidebar-active);
+            color: var(--text-sidebar-active);
+            border-left-color: var(--accent);
+            font-weight: 600;
+        }
+        .menu-icon { font-size: 14px; width: 18px; text-align: center; }
+
+        /* ===== Main ===== */
+        .main { flex: 1; padding: 28px; overflow-x: auto; }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* ===== Page Title ===== */
+        .page-title { font-size: 22px; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+        .page-title .icon { color: var(--accent); }
+
+        /* ===== Card ===== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            transition: box-shadow .2s;
+        }
+        .card:hover { box-shadow: var(--shadow-md); }
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+        .card-title .icon { color: var(--accent); font-size: 16px; }
+
+        /* ===== Table ===== */
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th {
+            background: var(--bg-input);
+            text-align: left;
+            padding: 12px 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+        td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+        tr:hover td { background: var(--accent-light); }
+
+        /* ===== Buttons ===== */
+        .btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 18px; border-radius: var(--radius-sm);
+            font-size: 13px; font-weight: 600; cursor: pointer;
+            border: none; transition: all .15s; font-family: inherit;
+        }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 0 0 3px var(--accent-glow); }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-success:hover { background: #059669; }
+        .btn-warning { background: var(--warning); color: #fff; }
+        .btn-warning:hover { background: #d97706; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-outline {
+            background: transparent; color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-info { background: var(--info); color: #fff; }
+        .btn-info:hover { background: #2563eb; }
+        .btn-purple { background: var(--purple); color: #fff; }
+        .btn-purple:hover { background: #7c3aed; }
+        .btn-sm { padding: 5px 12px; font-size: 12px; }
+        .edit-mode-hint {
+            display: none; padding: 8px 14px; border-radius: var(--radius-sm);
+            background: var(--info-bg); color: var(--info); font-size: 12px;
+            margin-bottom: 12px; font-weight: 600;
+        }
+        .edit-mode-hint.show { display: flex; align-items: center; gap: 8px; }
+        .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        /* ===== SDU Tag Multi-Select ===== */
+        .sdu-tag-box { display: flex; flex-direction: column; gap: 6px; }
+        .sdu-pick-row { display: flex; gap: 6px; }
+        .sdu-pick-row select { flex: 1; }
+        .sdu-tags { display: flex; flex-wrap: wrap; gap: 4px; min-height: 28px; }
+        .sdu-tag {
+            display: inline-flex; align-items: center; gap: 4px;
+            background: var(--success-bg); color: var(--success);
+            border: 1px solid var(--success);
+            padding: 3px 8px; border-radius: 20px; font-size: 12px;
+            font-weight: 500; white-space: nowrap;
+        }
+        .sdu-tag .sdu-tag-remove {
+            cursor: pointer; font-weight: 700; font-size: 14px;
+            opacity: 0.7; transition: opacity .15s; line-height: 1;
+        }
+        .sdu-tag .sdu-tag-remove:hover { opacity: 1; color: var(--danger); }
+        .sdu-tag.night-tag { background: var(--purple-bg); color: var(--purple); border-color: var(--purple); }
+
+        /* ===== Form ===== */
+        .form-row { display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; align-items: flex-end; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label {
+            font-size: 12px; color: var(--text-muted); margin-bottom: 6px;
+            font-weight: 600; letter-spacing: .3px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 9px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+            transition: border .2s, box-shadow .2s;
+            font-family: inherit;
+            min-width: 140px;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background: #fff;
+        }
+        .form-group textarea { resize: vertical; min-height: 60px; }
+
+        /* ===== Badges ===== */
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+        .badge-idle { background: var(--success-bg); color: var(--success); }
+        .badge-on_dispatch { background: var(--warning-bg); color: var(--warning); }
+        .badge-pending { background: var(--info-bg); color: var(--info); }
+        .badge-dispatched { background: var(--warning-bg); color: var(--warning); }
+        .badge-arrived { background: var(--purple-bg); color: var(--purple); }
+        .badge-processing { background: rgba(16, 185, 129, .08); color: #059669; }
+        .badge-closed { background: rgba(100, 116, 139, .08); color: #64748b; }
+        .badge-rejected { background: var(--danger-bg); color: var(--danger); }
+        .badge-meal { background: var(--warning-bg); color: var(--warning); }
+        .badge-mp { background: var(--success-bg); color: var(--success); }
+        .badge-npi { background: var(--info-bg); color: var(--info); }
+        .badge-down { background: var(--danger-bg); color: var(--danger); }
+        .badge-eagle_replace { background: var(--purple-bg); color: var(--purple); }
+        .badge-not_attended { background: rgba(100, 116, 139, .08); color: #64748b; }
+        .badge-not_dispatchable { background: var(--danger-bg); color: var(--danger); }
+        .badge-support_needed { background: var(--warning-bg); color: var(--warning); }
+        .badge-auto { background: var(--info-bg); color: var(--info); }
+        .badge-manual { background: var(--warning-bg); color: var(--warning); }
+        .badge-fallback { background: var(--danger-bg); color: var(--danger); }
+        .badge-support { background: var(--purple-bg); color: var(--purple); }
+        .badge-personnel { background: var(--info-bg); color: var(--info); }
+        .badge-eagle { background: var(--warning-bg); color: var(--warning); }
+        .badge-engineer { background: var(--info-bg); color: var(--info); }
+        .badge-sdu { background: var(--success-bg); color: var(--success); }
+        .badge-lead { background: var(--purple-bg); color: var(--purple); }
+        .badge-production { background: var(--info-bg); color: var(--info); }
+        .badge-warehouse { background: var(--warning-bg); color: var(--warning); }
+        .badge-office { background: var(--purple-bg); color: var(--purple); }
+        .badge-owner { background: var(--accent-light); color: var(--accent); }
+        .badge-backup { background: var(--warning-bg); color: var(--warning); }
+        .badge-npi_owner { background: var(--purple-bg); color: var(--purple); }
+        .badge-in { background: var(--success-bg); color: var(--success); }
+        .badge-out { background: var(--danger-bg); color: var(--danger); }
+        .badge-running { background: var(--success-bg); color: var(--success); }
+        .badge-stopped { background: var(--warning-bg); color: var(--warning); }
+        .badge-dismantled { background: var(--danger-bg); color: var(--danger); }
+
+        /* ===== Toolbar ===== */
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+        .toolbar .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .toolbar select, .toolbar input {
+            padding: 7px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: inherit;
+        }
+        .toolbar select:focus, .toolbar input:focus { border-color: var(--accent); }
+
+        /* ===== Stats ===== */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all .2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .stat-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; font-weight: 800;
+        }
+        .stat-icon.cyan { background: var(--accent-light); color: var(--accent); }
+        .stat-icon.green { background: var(--success-bg); color: var(--success); }
+        .stat-icon.orange { background: var(--warning-bg); color: var(--warning); }
+        .stat-icon.red { background: var(--danger-bg); color: var(--danger); }
+        .stat-info .num { font-size: 28px; font-weight: 800; color: var(--text-primary); }
+        .stat-info .label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+        /* ===== Toast ===== */
+        .toast {
+            position: fixed; top: 70px; right: 24px;
+            padding: 12px 20px; border-radius: var(--radius-sm);
+            color: #fff; font-size: 13px; z-index: 200;
+            animation: slideIn .3s ease;
+            box-shadow: var(--shadow-lg);
+        }
+        .toast-success { background: #059669; }
+        .toast-error { background: #dc2626; }
+        .toast-info { background: #2563eb; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(15, 23, 42, .5);
+            z-index: 300; display: none;
+            align-items: center; justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 28px;
+            width: 600px; max-width: 90vw; max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+        .modal h3 { margin-bottom: 18px; font-size: 16px; color: var(--text-primary); }
+        .modal p { margin-bottom: 8px; font-size: 13px; color: var(--text-secondary); }
+        .modal p b { color: var(--text-primary); }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+
+        /* ===== Empty ===== */
+        .empty { text-align: center; padding: 40px; color: var(--text-muted); font-size: 13px; }
+
+        /* ===== Sub-table in cards ===== */
+        .sub-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-top: 16px;
+        }
+        .sub-card-title {
+            font-size: 13px; font-weight: 700; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 6px; color: var(--text-secondary);
+        }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="header-left">
+        <div class="logo">T</div>
+        <div>
+            <h1>TOS <span>ADMIN</span></h1>
+            <div class="subtitle">System Management</div>
+        </div>
+    </div>
+    <div class="nav-links">
+        <a href="/static/dispatch.html">派遣中心</a>
+        <a href="/static/admin.html" class="active">系统管理</a>
+        <a href="/docs" target="_blank">API</a>
+    </div>
+</div>
+
+<div class="layout">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="menu-group">
+            <div class="menu-title">基础数据</div>
+            <div class="menu-item active" data-page="personnel"><span class="menu-icon">&#128100;</span>人员管理</div>
+            <div class="menu-item" data-page="areas"><span class="menu-icon">&#127968;</span>区域管理</div>
+            <div class="menu-item" data-page="lines"><span class="menu-icon">&#9881;</span>线体管理</div>
+            <div class="menu-item" data-page="stations"><span class="menu-icon">&#128207;</span>站别管理</div>
+            <div class="menu-item" data-page="channels"><span class="menu-icon">&#128268;</span>通道管理</div>
+            <div class="menu-item" data-page="models"><span class="menu-icon">&#128230;</span>机种管理</div>
+            <div class="menu-item" data-page="meal-times"><span class="menu-icon">&#127869;</span>就餐时间</div>
+        </div>
+        <div class="menu-group">
+            <div class="menu-title">系统管理</div>
+            <div class="menu-item" data-page="system-config"><span class="menu-icon">&#9881;</span>系统配置</div>
+            <div class="menu-item" data-page="attendance"><span class="menu-icon">&#128197;</span>考勤刷卡</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+
+        <!-- ========== Personnel ========== -->
+        <div id="page-personnel" class="page active">
+            <div class="page-title"><span class="icon">&#128100;</span>人员管理</div>
+            <div class="card">
+                <div class="card-title"><span class="icon">+</span>添加人员</div>
+                <div class="form-row">
+                    <div class="form-group"><label>姓名 *</label><input id="p-name" placeholder="张三"></div>
+                    <div class="form-group"><label>工号 *</label><input id="p-job-number" placeholder="E001"></div>
+                    <div class="form-group"><label>Email</label><input id="p-email" placeholder="zhangsan@tos.com"></div>
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select id="p-status">
+                            <option value="1">上班</option>
+                            <option value="2">请假</option>
+                            <option value="3">旷工</option>
+                            <option value="4">离岗</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>必到编号</label><input id="p-ma-number" placeholder="291"></div>
+                    <div class="form-group"><label>必到密码</label><input id="p-ma-password" placeholder="密码"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>部门编号</label><input id="p-dept-number" placeholder="D001"></div>
+                    <div class="form-group">
+                        <label>部门</label>
+                        <select id="p-department-id">
+                            <option value="">选择部门</option>
+                            <option value="HPTE">HPTE</option>
+                            <option value="MAC">MAC</option>
+                            <option value="MS">MS</option>
+                            <option value="设备">设备</option>
+                            <option value="软体">软体</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>岗位</label>
+                        <select id="p-job-id">
+                            <option value="">选择岗位</option>
+                            <option value="SDU">SDU</option>
+                            <option value="产品工程师">产品工程师</option>
+                            <option value="NPI">NPI</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>职称</label><input id="p-position" placeholder="高级工程师"></div>
+                    <div class="form-group">
+                        <label>直属上级</label>
+                        <select id="p-leader-id"><option value="">选择上级</option></select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>手机号码</label><input id="p-phone" placeholder="138xxxx"></div>
+                    <div class="form-group"><label>短号</label><input id="p-cornet" placeholder="6001"></div>
+                    <div class="form-group">
+                        <label>性别</label>
+                        <select id="p-sex">
+                            <option value="">选择</option>
+                            <option value="1">男</option>
+                            <option value="2">女</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>出生日期</label><input id="p-birthday" type="date"></div>
+                    <div class="form-group"><label>入职日期</label><input id="p-entry-date" type="date"></div>
+                    <div class="form-group"><label>年资起算日</label><input id="p-start-date" type="date"></div>
+                    <div class="form-group"><label>离职日期</label><input id="p-quit-date" type="date"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>学位</label><input id="p-degree" placeholder="本科"></div>
+                    <div class="form-group"><label>毕业学校</label><input id="p-school" placeholder="XX大学"></div>
+                    <div class="form-group"><label>专业</label><input id="p-professional" placeholder="电子工程"></div>
+                    <div class="form-group"><label>民族</label><input id="p-nation" placeholder="汉"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:1"><label>户籍地址</label><input id="p-census-register" placeholder="户籍地址" style="min-width:300px"></div>
+                    <div class="form-group" style="flex:1"><label>现居地址</label><input id="p-address" placeholder="现居地址" style="min-width:300px"></div>
+                </div>
+                <div id="p-edit-hint" class="edit-mode-hint">编辑模式 - 修改后点击"保存修改"，或点击"取消编辑"退出</div>
+                <div style="display:flex;gap:8px;margin-top:4px">
+                    <button id="p-submit-btn" class="btn btn-primary" onclick="createPersonnel()">添加人员</button>
+                    <button id="p-cancel-btn" class="btn btn-outline" onclick="cancelPersonnelEdit()" style="display:none">取消编辑</button>
+                    <button id="p-clear-btn" class="btn btn-outline" onclick="clearPersonnelForm()">清空表单</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="toolbar">
+                    <div class="card-title" style="margin:0;border:0;padding:0"><span class="icon">&#128101;</span>人员列表</div>
+                    <div class="filters">
+                        <select id="p-filter-status" onchange="loadPersonnel()">
+                            <option value="">全部状态</option>
+                            <option value="1">上班</option>
+                            <option value="2">请假</option>
+                            <option value="3">旷工</option>
+                            <option value="4">离岗</option>
+                        </select>
+                        <select id="p-filter-dept" onchange="loadPersonnel()">
+                            <option value="">全部部门</option>
+                            <option value="HPTE">HPTE</option>
+                            <option value="MAC">MAC</option>
+                            <option value="MS">MS</option>
+                            <option value="设备">设备</option>
+                            <option value="软体">软体</option>
+                        </select>
+                        <select id="p-filter-job" onchange="loadPersonnel()">
+                            <option value="">全部岗位</option>
+                            <option value="SDU">SDU</option>
+                            <option value="产品工程师">产品工程师</option>
+                            <option value="NPI">NPI</option>
+                        </select>
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>工号</th><th>姓名</th><th>部门</th><th>岗位</th><th>职称</th><th>手机</th><th>短号</th><th>状态</th><th>操作</th></tr></thead>
+                    <tbody id="personnel-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========== Areas ========== -->
+        <div id="page-areas" class="page">
+            <div class="page-title"><span class="icon">&#127968;</span>区域管理</div>
+            <div class="card">
+                <div class="card-title"><span class="icon">+</span>添加区域</div>
+                <div class="form-row">
+                    <div class="form-group"><label>区域编码</label><input id="a-code" placeholder="A01"></div>
+                    <div class="form-group"><label>区域名称</label><input id="a-name" placeholder="一楼车间"></div>
+                    <div class="form-group">
+                        <label>厂区</label>
+                        <select id="a-factory">
+                            <option value="">选择厂区</option>
+                            <option value="一厂">一厂</option>
+                            <option value="二厂">二厂</option>
+                            <option value="三厂">三厂</option>
+                            <option value="四厂">四厂</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>类型</label>
+                        <select id="a-type">
+                            <option value="production">生产区</option>
+                            <option value="warehouse">仓库</option>
+                            <option value="office">办公区</option>
+                            <option value="equipment">设备区</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:1.5">
+                        <label>白班SDU负责人</label>
+                        <div class="sdu-tag-box" id="a-day-sdu-box">
+                            <div class="sdu-pick-row">
+                                <select id="a-day-sdu-pick"><option value="">选择人员</option></select>
+                                <button class="btn btn-sm btn-success" onclick="addSduTag('day')">+添加</button>
+                            </div>
+                            <div class="sdu-tags" id="a-day-sdu-tags"></div>
+                        </div>
+                    </div>
+                    <div class="form-group" style="flex:1.5">
+                        <label>夜班SDU负责人</label>
+                        <div class="sdu-tag-box" id="a-night-sdu-box">
+                            <div class="sdu-pick-row">
+                                <select id="a-night-sdu-pick"><option value="">选择人员</option></select>
+                                <button class="btn btn-sm btn-purple" onclick="addSduTag('night')">+添加</button>
+                            </div>
+                            <div class="sdu-tags" id="a-night-sdu-tags"></div>
+                        </div>
+                    </div>
+                    <div class="form-group" style="align-self:flex-end;display:flex;gap:8px"><button id="a-submit-btn" class="btn btn-primary" onclick="createArea()">添加</button><button id="a-cancel-btn" class="btn btn-outline" onclick="cancelAreaEdit()" style="display:none">取消编辑</button></div>
+                </div>
+                <div id="a-edit-hint" class="edit-mode-hint">编辑模式 - 修改后点击"保存修改"，或点击"取消编辑"退出</div>
+            </div>
+            <div class="card">
+                <div class="card-title"><span class="icon">&#128203;</span>区域列表</div>
+                <table>
+                    <thead><tr><th>编码</th><th>名称</th><th>厂区</th><th>类型</th><th>白班SDU</th><th>夜班SDU</th><th>操作</th></tr></thead>
+                    <tbody id="area-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========== Lines ========== -->
+        <div id="page-lines" class="page">
+            <div class="page-title"><span class="icon">&#9881;</span>线体管理</div>
+            <div class="card">
+                <div class="card-title"><span class="icon">+</span>添加线体</div>
+                <div class="form-row">
+                    <div class="form-group"><label>线体编码</label><input id="l-code" placeholder="DB03"></div>
+                    <div class="form-group"><label>线体名称</label><input id="l-name" placeholder="DB03线"></div>
+                    <div class="form-group">
+                        <label>所属区域</label>
+                        <select id="l-area"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>线体类型</label>
+                        <select id="l-status">
+                            <option value="MP">量产</option>
+                            <option value="NPI">NPI</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>机种类型</label>
+                        <select id="l-category">
+                            <option value="">选择</option>
+                            <option value="low_speed">低速线</option>
+                            <option value="high_speed">高速线</option>
+                            <option value="manual">手动线</option>
+                            <option value="auto">自动线</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>所属机种</label>
+                        <select id="l-model" onchange="syncLineTypeFromModel()"><option value="">选择机种</option></select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>标准UPH</label><input id="l-standard-uph" type="number" placeholder="0"></div>
+                    <div class="form-group"><label>实际UPH</label><input id="l-actual-uph" type="number" placeholder="0"></div>
+                    <div class="form-group">
+                        <label>运行状态</label>
+                        <select id="l-run-status">
+                            <option value="running">生产中</option>
+                            <option value="stopped">停线中</option>
+                            <option value="dismantled">已拆线</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="align-self:flex-end;display:flex;gap:8px"><button id="l-submit-btn" class="btn btn-primary" onclick="createLine()">添加</button><button id="l-cancel-btn" class="btn btn-outline" onclick="cancelLineEdit()" style="display:none">取消编辑</button></div>
+                </div>
+                <div id="l-edit-hint" class="edit-mode-hint">编辑模式 - 修改后点击"保存修改"，或点击"取消编辑"退出</div>
+            </div>
+            <div class="card">
+                <div class="card-title"><span class="icon">&#128203;</span>线体列表</div>
+                <table>
+                    <thead><tr><th>编码</th><th>名称</th><th>区域</th><th>线体类型</th><th>机种类型</th><th>机种</th><th>标准UPH</th><th>实际UPH</th><th>运行状态</th><th>NPI</th><th>操作</th></tr></thead>
+                    <tbody id="line-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========== Stations ========== -->
+        <div id="page-stations" class="page">
+            <div class="page-title"><span class="icon">&#128207;</span>站别管理</div>
+            <div class="card">
+                <div class="card-title"><span class="icon">+</span>添加站别</div>
+                <div class="form-row">
+                    <div class="form-group"><label>站别编码</label><input id="s-code" placeholder="IR"></div>
+                    <div class="form-group"><label>站别名称</label><input id="s-name" placeholder="IR"></div>
+                    <div class="form-group"><label>终端IP</label><input id="s-ip" placeholder="192.168.x.x"></div>
+                    <div class="form-group" style="align-self:flex-end;display:flex;gap:8px"><button id="s-submit-btn" class="btn btn-primary" onclick="createStation()">添加</button><button id="s-cancel-btn" class="btn btn-outline" onclick="cancelStationEdit()" style="display:none">取消编辑</button></div>
+                </div>
+                <div id="s-edit-hint" class="edit-mode-hint">编辑模式 - 修改后点击"保存修改"，或点击"取消编辑"退出</div>
+            </div>
+            <div class="card">
+                <div class="card-title"><span class="icon">&#128203;</span>站别列表</div>
+                <table>
+                    <thead><tr><th>编码</th><th>名称</th><th>终端IP</th><th>操作</th></tr></thead>
+                    <tbody id="station-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========== Channel Management ========== -->
+        <div id="page-channels" class="page">
+            <div class="page-title"><span class="icon">&#128268;</span>通道管理</div>
+            <!-- 添加通道 -->
+            <div class="card">
+                <div class="card-title"><span class="icon">+</span>添加通道配置</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>机种</label>
+                        <select id="ch-model" onchange="onChannelModelChange()">
+                            <option value="">选择机种</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>机种类型</label>
+                        <select id="ch-line-category">
+                            <option value="">选择机种类型</option>
+                            <option value="auto">自动线</option>
+                            <option value="low_speed">低速线</option>
+                            <option value="high_speed">高速线</option>
+                            <option value="manual">手动线</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>站别</label>
+                        <select id="ch-station">
+                            <option value="">选择站别</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>通道数</label><input id="ch-count" type="number" value="1" min="1"></div>
+                    <div class="form-group" style="align-self:flex-end"><button class="btn btn-primary" onclick="createChannel()">添加</button></div>
+                </div>
+            </div>
+            <!-- 按机种分组的通道视图 -->
+            <div class="card">
+                <div class="card-title"><span class="icon">&#128203;</span>通道配置总览</div>
+                <div class="toolbar" style="margin-bottom:12px">
+                    <select id="ch-filter-model" onchange="loadChannelsGrouped()">
+                        <option value="">全部机种</option>
+                    </select>
+                    <button class="btn btn-sm btn-primary" onclick="loadChannelsGrouped()">刷新</button>
+                </div>
+                <div id="channel-grouped-view"></div>
+            </div>
+            <!-- 扁平列表视图 -->
+            <div class="card">
+                <div class="card-title"><span class="icon">&#128196;</span>通道记录列表</div>
+                <table>
+                    <thead><tr><th>机种</th><th>机种类型</th><th>站别</th><th>通道数</th><th>操作</th></tr></thead>
+                    <tbody id="channel-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========== Models ========== -->
+        <div id="page-models" class="page">
+            <div class="page-title"><span class="icon">&#128230;</span>机种管理</div>
+            <div class="card">
+                <div class="card-title"><span class="icon">+</span>添加机种</div>
+                <div class="form-row">
+                    <div class="form-group"><label>机种编码 *</label><input id="m-code" placeholder="X3354"></div>
+                    <div class="form-group"><label>机种名称 *</label><input id="m-name" placeholder="Goodwell"></div>
+                    <div class="form-group"><label>英文名称</label><input id="m-english-name" placeholder="Goodwell"></div>
+                    <div class="form-group">
+                        <label>机种类型</label>
+                        <select id="m-type">
+                            <option value="MP">量产(MP)</option>
+                            <option value="NPI">NPI</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>产品类型</label>
+                        <select id="m-product-type">
+                            <option value="">选择</option>
+                            <option value="IPHONE">IPHONE</option>
+                            <option value="PAD">PAD</option>
+                            <option value="MAC">MAC</option>
+                            <option value="MSFT">MSFT</option>
+                            <option value="ACC">ACC</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="align-self:flex-end;display:flex;gap:8px">
+                        <button id="m-submit-btn" class="btn btn-primary" onclick="createModel()">添加</button>
+                        <button id="m-cancel-btn" class="btn btn-outline" onclick="cancelModelEdit()" style="display:none">取消编辑</button>
+                    </div>
+                </div>
+                <div id="m-edit-hint" class="edit-mode-hint">编辑模式 - 修改后点击"保存修改"，或点击"取消编辑"退出</div>
+            </div>
+            <div class="card">
+                <div class="toolbar">
+                    <div class="card-title" style="margin:0;border:0;padding:0"><span class="icon">&#128203;</span>机种列表</div>
+                    <div class="filters">
+                        <select id="m-filter-type" onchange="loadModelsPage()">
+                            <option value="">全部类型</option>
+                            <option value="MP">量产(MP)</option>
+                            <option value="NPI">NPI</option>
+                        </select>
+                        <select id="m-filter-product" onchange="loadModelsPage()">
+                            <option value="">全部产品</option>
+                            <option value="IPHONE">IPHONE</option>
+                            <option value="PAD">PAD</option>
+                            <option value="MAC">MAC</option>
+                            <option value="MSFT">MSFT</option>
+                            <option value="ACC">ACC</option>
+                        </select>
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>机种编码</th><th>机种名称</th><th>英文名称</th><th>机种类型</th><th>产品类型</th><th>负责人</th><th>关联线体数</th><th>操作</th></tr></thead>
+                    <tbody id="model-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========== Meal Times ========== -->
+        <div id="page-meal-times" class="page">
+            <div class="page-title"><span class="icon">&#127869;</span>就餐时间管理</div>
+
+            <!-- 轮岗预警 -->
+            <div class="card" style="border-left:4px solid var(--warning)">
+                <div class="card-title"><span class="icon">&#9888;</span>就餐轮岗预警</div>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">检测即将进入就餐时段但仍未空闲的人员，可挂自主预警（工作需求需轮岗吃饭）</p>
+                <button class="btn btn-warning btn-sm" onclick="checkMealRotationAlert()">检查轮岗预警</button>
+                <div id="meal-alert-list" style="margin-top:12px"></div>
+            </div>
+
+            <!-- 添加就餐时间 -->
+            <div class="card">
+                <div class="card-title"><span class="icon">+</span>配置就餐时间</div>
+                <div id="mt-edit-hint" class="edit-mode-hint">编辑模式 - 修改后点击"保存修改"，或点击"取消编辑"退出</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>人员 *</label>
+                        <select id="mt-personnel"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>班别</label>
+                        <select id="mt-shift">
+                            <option value="day">白班</option>
+                            <option value="night">夜班</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="align-self:flex-end">
+                        <label><input type="checkbox" id="mt-exempt"> 免就餐（全天无就餐时段）</label>
+                    </div>
+                </div>
+                <div id="mt-time-fields">
+                    <p style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:8px">白班就餐时段</p>
+                    <div class="form-row">
+                        <div class="form-group"><label>中饭开始</label><input id="mt-day-lunch-start" type="time" value="12:00"></div>
+                        <div class="form-group"><label>中饭结束</label><input id="mt-day-lunch-end" type="time" value="13:00"></div>
+                        <div class="form-group"><label>晚饭开始</label><input id="mt-day-dinner-start" type="time" value="17:30"></div>
+                        <div class="form-group"><label>晚饭结束</label><input id="mt-day-dinner-end" type="time" value="18:00"></div>
+                    </div>
+                    <p style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:8px">夜班就餐时段</p>
+                    <div class="form-row">
+                        <div class="form-group"><label>中饭开始</label><input id="mt-night-lunch-start" type="time" value="23:00"></div>
+                        <div class="form-group"><label>中饭结束</label><input id="mt-night-lunch-end" type="time" value="00:00"></div>
+                        <div class="form-group"><label>晚饭开始</label><input id="mt-night-dinner-start" type="time" value="05:30"></div>
+                        <div class="form-group"><label>晚饭结束</label><input id="mt-night-dinner-end" type="time" value="06:00"></div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                    <button id="mt-submit-btn" class="btn btn-primary" onclick="createMealTime()">保存配置</button>
+                    <button id="mt-cancel-btn" class="btn btn-outline" onclick="cancelMealTimeEdit()" style="display:none">取消编辑</button>
+                    <button id="mt-clear-btn" class="btn btn-outline" onclick="clearMealTimeForm()">清空</button>
+                </div>
+            </div>
+
+            <!-- 就餐时间列表 -->
+            <div class="card">
+                <div class="card-title"><span class="icon">&#128203;</span>就餐时间列表</div>
+                <div style="overflow-x:auto">
+                <table>
+                    <thead><tr>
+                        <th>工号</th><th>姓名</th><th>班别</th>
+                        <th>白班中饭</th><th>白班晚饭</th>
+                        <th>夜班中饭</th><th>夜班晚饭</th>
+                        <th>免就餐</th><th>操作</th>
+                    </tr></thead>
+                    <tbody id="meal-time-list"></tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== System Config ========== -->
+        <div id="page-system-config" class="page">
+            <div class="page-title"><span class="icon">&#9881;</span>系统配置管理</div>
+            <div class="card">
+                <div class="card-title"><span class="icon">+</span>添加配置项</div>
+                <div class="form-row">
+                    <div class="form-group"><label>配置键 *</label><input id="sc-key" placeholder="dispatch_timeout_min"></div>
+                    <div class="form-group"><label>配置值 *</label><input id="sc-value" placeholder="30"></div>
+                    <div class="form-group" style="flex:1"><label>说明</label><input id="sc-desc" placeholder="配置说明" style="min-width:200px"></div>
+                    <div class="form-group" style="align-self:flex-end;display:flex;gap:8px">
+                        <button id="sc-submit-btn" class="btn btn-primary" onclick="createSystemConfig()">添加</button>
+                        <button id="sc-cancel-btn" class="btn btn-outline" onclick="cancelSystemConfigEdit()" style="display:none">取消编辑</button>
+                    </div>
+                </div>
+                <div id="sc-edit-hint" class="edit-mode-hint">编辑模式 - 修改后点击"保存修改"</div>
+            </div>
+            <div class="card">
+                <div class="card-title"><span class="icon">&#128203;</span>配置列表</div>
+                <table>
+                    <thead><tr><th>配置键</th><th>配置值</th><th>说明</th><th>更新时间</th><th>操作</th></tr></thead>
+                    <tbody id="system-config-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========== Attendance ========== -->
+        <div id="page-attendance" class="page">
+            <div class="page-title"><span class="icon">&#128197;</span>考勤刷卡管理</div>
+            <div class="card">
+                <div class="card-title"><span class="icon">+</span>录入刷卡记录</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>人员 *</label>
+                        <select id="att-personnel"><option value="">选择人员</option></select>
+                    </div>
+                    <div class="form-group"><label>闸机编号</label><input id="att-gate" placeholder="GATE-01"></div>
+                    <div class="form-group">
+                        <label>方向</label>
+                        <select id="att-direction">
+                            <option value="in">进厂</option>
+                            <option value="out">出厂</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="align-self:flex-end">
+                        <button class="btn btn-primary" onclick="createAttendanceSwipe()">录入</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title"><span class="icon">&#128203;</span>刷卡记录</div>
+                <div class="toolbar">
+                    <div class="filters">
+                        <select id="att-filter-personnel" onchange="loadAttendance()">
+                            <option value="">全部人员</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-sm btn-primary" onclick="loadAttendance()">刷新</button>
+                </div>
+                <table>
+                    <thead><tr><th>工号</th><th>姓名</th><th>刷卡时间</th><th>闸机</th><th>方向</th><th>操作</th></tr></thead>
+                    <tbody id="attendance-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+        <h3 id="modal-title"></h3>
+        <div id="modal-body"></div>
+        <div class="modal-actions">
+            <button class="btn btn-outline" onclick="closeModal()">关闭</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API = '';
+
+async function api(path, opts = {}) {
+    const url = API + path;
+    const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json', ...opts.headers },
+        ...opts,
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: res.statusText }));
+        throw new Error(err.detail || JSON.stringify(err));
+    }
+    return res.json();
+}
+
+function toast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+}
+
+function badge(status) {
+    const map = {
+        idle: '空闲', on_dispatch: '派遣中', eagle_replace: '老鹰替换', meal: '用餐',
+        not_attended: '未刷卡', not_dispatchable: '不可派遣',
+        pending: '待处理', dispatched: '已派遣', arrived: '已到达',
+        processing: '处理中', support_needed: '需支援', closed: '已关闭', rejected: '已拒绝',
+        MP: 'MP', NPI: 'NPI', DOWN: 'DOWN',
+        auto: '自动', manual: '手动', fallback: '兜底', support: '支援',
+        personnel: '人员', eagle: '老鹰',
+        engineer: '工程师', sdu: 'SDU', lead: 'Lead',
+        production: '生产区', warehouse: '仓库', office: '办公区', equipment: '设备区',
+        owner: '负责人', backup: '备援', npi_owner: 'NPI负责人',
+        running: '生产中', stopped: '停线中', dismantled: '已拆线',
+        'in': '进厂', 'out': '出厂',
+    };
+    return `<span class="badge badge-${status}">${map[status] || status}</span>`;
+}
+
+function timeStr(t) { return t ? new Date(t).toLocaleString('zh-CN') : '-'; }
+function uuidShort(id) { return id ? id.substring(0, 8) + '...' : '-'; }
+function selVal(id) { return document.getElementById(id).value || null; }
+
+// Page switching
+document.querySelectorAll('.menu-item').forEach(item => {
+    item.addEventListener('click', () => {
+        document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        item.classList.add('active');
+        const page = item.dataset.page;
+        document.getElementById('page-' + page).classList.add('active');
+        const loaders = {
+            personnel: loadPersonnel, areas: loadAreas,
+            lines: loadLines, stations: loadStations,
+            channels: loadChannelsPage, models: loadModelsPage,
+            'meal-times': loadMealTimes,
+            'system-config': loadSystemConfig,
+            attendance: loadAttendance,
+        };
+        if (loaders[page]) loaders[page]();
+    });
+});
+
+// Modal
+function showModal(title, bodyHtml) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').innerHTML = bodyHtml;
+    document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); }
+document.getElementById('modal-overlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+
+// ============================================================
+// Personnel
+// ============================================================
+const personnelFields = ['p-name','p-job-number','p-email','p-status','p-ma-number','p-ma-password',
+    'p-dept-number','p-department-id','p-job-id','p-position','p-phone','p-cornet',
+    'p-sex','p-birthday','p-entry-date','p-start-date','p-quit-date','p-degree','p-school',
+    'p-professional','p-nation','p-census-register','p-address'];
+
+function clearPersonnelForm() {
+    personnelFields.forEach(id => { const el = document.getElementById(id); if (el) el.value = el.tagName === 'SELECT' ? '' : ''; });
+    document.getElementById('p-status').value = '1';
+    document.getElementById('p-leader-id').value = '';
+}
+
+let editingPersonnelId = null;
+let allPersonnel = [];
+
+async function loadPersonnelSelect(selId, selectedId) {
+    try {
+        if (!allPersonnel.length) allPersonnel = await api('/personnel');
+        const sel = document.getElementById(selId);
+        const first = sel.querySelector('option');
+        sel.innerHTML = '';
+        if (first) sel.appendChild(first);
+        allPersonnel.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${p.name} (${p.job_number})`;
+            if (selectedId && p.id === selectedId) opt.selected = true;
+            sel.appendChild(opt);
+        });
+    } catch (e) {}
+}
+
+async function createPersonnel() {
+    try {
+        const data = {
+            name: document.getElementById('p-name').value,
+            job_number: document.getElementById('p-job-number').value,
+            email: document.getElementById('p-email').value || null,
+            status: parseInt(document.getElementById('p-status').value) || 1,
+            ma_number: document.getElementById('p-ma-number').value || null,
+            ma_password: document.getElementById('p-ma-password').value || null,
+            department_number: document.getElementById('p-dept-number').value || null,
+            department_id: document.getElementById('p-department-id').value || null,
+            job_id: document.getElementById('p-job-id').value || null,
+            position: document.getElementById('p-position').value || null,
+            leader_id: selVal('p-leader-id'),
+            phone: document.getElementById('p-phone').value || null,
+            cornet: document.getElementById('p-cornet').value || null,
+            sex: parseInt(document.getElementById('p-sex').value) || null,
+            birthday: document.getElementById('p-birthday').value || null,
+            entry_date: document.getElementById('p-entry-date').value || null,
+            start_date: document.getElementById('p-start-date').value || null,
+            quit_date: document.getElementById('p-quit-date').value || null,
+            degree: document.getElementById('p-degree').value || null,
+            school: document.getElementById('p-school').value || null,
+            professional: document.getElementById('p-professional').value || null,
+            nation: document.getElementById('p-nation').value || null,
+            census_register: document.getElementById('p-census-register').value || null,
+            address: document.getElementById('p-address').value || null,
+        };
+        if (!data.name || !data.job_number) { toast('姓名和工号必填', 'error'); return; }
+        if (editingPersonnelId) {
+            await api(`/personnel/${editingPersonnelId}`, { method: 'PUT', body: data });
+            toast('人员修改成功', 'success');
+            cancelPersonnelEdit();
+        } else {
+            await api('/personnel', { method: 'POST', body: data });
+            toast('人员添加成功', 'success');
+            clearPersonnelForm();
+        }
+        allPersonnel = [];
+        loadPersonnel();
+    } catch (e) { toast(editingPersonnelId ? '修改失败: ' : '添加失败: ' + e.message, 'error'); }
+}
+
+async function editPersonnel(id) {
+    try {
+        const p = await api(`/personnel/${id}`);
+        editingPersonnelId = id;
+        document.getElementById('p-name').value = p.name || '';
+        document.getElementById('p-job-number').value = p.job_number || '';
+        document.getElementById('p-email').value = p.email || '';
+        document.getElementById('p-status').value = p.status || 1;
+        document.getElementById('p-ma-number').value = p.ma_number || '';
+        document.getElementById('p-ma-password').value = p.ma_password || '';
+        document.getElementById('p-dept-number').value = p.department_number || '';
+        document.getElementById('p-department-id').value = p.department_id || '';
+        document.getElementById('p-job-id').value = p.job_id || '';
+        document.getElementById('p-position').value = p.position || '';
+        document.getElementById('p-phone').value = p.phone || '';
+        document.getElementById('p-cornet').value = p.cornet || '';
+        document.getElementById('p-sex').value = p.sex || '';
+        document.getElementById('p-birthday').value = p.birthday ? p.birthday.substring(0,10) : '';
+        document.getElementById('p-entry-date').value = p.entry_date ? p.entry_date.substring(0,10) : '';
+        document.getElementById('p-start-date').value = p.start_date ? p.start_date.substring(0,10) : '';
+        document.getElementById('p-quit-date').value = p.quit_date ? p.quit_date.substring(0,10) : '';
+        document.getElementById('p-degree').value = p.degree || '';
+        document.getElementById('p-school').value = p.school || '';
+        document.getElementById('p-professional').value = p.professional || '';
+        document.getElementById('p-nation').value = p.nation || '';
+        document.getElementById('p-census-register').value = p.census_register || '';
+        document.getElementById('p-address').value = p.address || '';
+        // load leader select
+        await loadPersonnelSelect('p-leader-id', p.leader_id);
+        document.getElementById('p-submit-btn').textContent = '保存修改';
+        document.getElementById('p-submit-btn').className = 'btn btn-info';
+        document.getElementById('p-cancel-btn').style.display = '';
+        document.getElementById('p-clear-btn').style.display = 'none';
+        document.getElementById('p-edit-hint').classList.add('show');
+        document.getElementById('page-personnel').scrollIntoView({ behavior: 'smooth' });
+    } catch (e) { toast('加载人员信息失败: ' + e.message, 'error'); }
+}
+
+function cancelPersonnelEdit() {
+    editingPersonnelId = null;
+    clearPersonnelForm();
+    document.getElementById('p-submit-btn').textContent = '添加人员';
+    document.getElementById('p-submit-btn').className = 'btn btn-primary';
+    document.getElementById('p-cancel-btn').style.display = 'none';
+    document.getElementById('p-clear-btn').style.display = '';
+    document.getElementById('p-edit-hint').classList.remove('show');
+}
+
+const statusMap = { 1: '上班', 2: '请假', 3: '旷工', 4: '离岗' };
+const statusBadgeMap = { 1: 'success', 2: 'warning', 3: 'danger', 4: 'muted' };
+function personnelStatusBadge(s) {
+    const label = statusMap[s] || '未知';
+    const cls = statusBadgeMap[s] || 'muted';
+    const colors = { success: 'var(--success)', warning: 'var(--warning)', danger: 'var(--danger)', muted: 'var(--text-muted)' };
+    const bgs = { success: 'var(--success-bg)', warning: 'var(--warning-bg)', danger: 'var(--danger-bg)', muted: 'rgba(100,116,139,.08)' };
+    return `<span style="display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;background:${bgs[cls]};color:${colors[cls]}">${label}</span>`;
+}
+
+async function loadPersonnel() {
+    try {
+        const status = selVal('p-filter-status');
+        const dept = selVal('p-filter-dept');
+        const job = selVal('p-filter-job');
+        let url = '/personnel?';
+        const params = [];
+        if (status) params.push('status=' + status);
+        if (dept) params.push('department_id=' + dept);
+        if (job) params.push('job_id=' + job);
+        url += params.join('&');
+        const list = await api(url);
+        allPersonnel = list;
+        const tbody = document.getElementById('personnel-list');
+        if (!list.length) { tbody.innerHTML = '<tr><td colspan="9" class="empty">暂无人员</td></tr>'; return; }
+        tbody.innerHTML = list.map(p => `
+            <tr>
+                <td style="font-weight:600">${p.job_number}</td>
+                <td>${p.name}</td>
+                <td>${p.department_id || '-'}</td>
+                <td>${p.job_id || '-'}</td>
+                <td>${p.position || '-'}</td>
+                <td>${p.phone || '-'}</td>
+                <td>${p.cornet || '-'}</td>
+                <td>${personnelStatusBadge(p.status)}</td>
+                <td class="btn-group">
+                    <button class="btn btn-sm btn-info" onclick="editPersonnel('${p.id}')">编辑</button>
+                    <button class="btn btn-sm btn-outline" onclick="viewPersonnelDetail('${p.id}')">详情</button>
+                    <button class="btn btn-sm btn-danger" onclick="deletePersonnel('${p.id}')">删除</button>
+                </td>
+            </tr>
+        `).join('');
+        // update leader select
+        await loadPersonnelSelect('p-leader-id');
+    } catch (e) { toast('加载人员失败: ' + e.message, 'error'); }
+}
+
+async function viewPersonnelDetail(id) {
+    try {
+        const p = await api(`/personnel/${id}`);
+        const sexMap = { 1: '男', 2: '女' };
+
+        // Load associations
+        const [areas, lines, models] = await Promise.all([
+            api(`/personnel/${id}/areas`).catch(() => []),
+            api(`/personnel/${id}/lines`).catch(() => []),
+            api(`/personnel/${id}/models`).catch(() => []),
+        ]);
+
+        const rows = [
+            ['姓名', p.name], ['工号', p.job_number], ['Email', p.email],
+            ['状态', statusMap[p.status] || p.status], ['必到编号', p.ma_number],
+            ['部门编号', p.department_number], ['部门', p.department_id], ['岗位', p.job_id],
+            ['职称', p.position], ['性别', sexMap[p.sex] || '-'],
+            ['出生日期', p.birthday ? p.birthday.substring(0,10) : '-'],
+            ['入职日期', p.entry_date ? p.entry_date.substring(0,10) : '-'],
+            ['年资起算日', p.start_date ? p.start_date.substring(0,10) : '-'],
+            ['离职日期', p.quit_date ? p.quit_date.substring(0,10) : '-'],
+            ['手机号码', p.phone], ['短号', p.cornet],
+            ['学位', p.degree], ['毕业学校', p.school], ['专业', p.professional],
+            ['民族', p.nation], ['户籍地址', p.census_register], ['现居地址', p.address],
+        ];
+        let html = rows.map(([k,v]) => `<p><b>${k}:</b> ${v || '-'}</p>`).join('');
+
+        // Areas — SDU自动同步，无需手动添加
+        html += `<hr style="margin:12px 0;border-color:var(--border)"><p style="font-weight:700;margin-bottom:6px">关联区域 <span style="font-size:11px;color:var(--text-muted)">（区域自动同步）</span></p>`;
+        if (areas.length) {
+            html += areas.map(a => {
+                const isSdu = a.source === 'sdu';
+                return `<p style="margin-bottom:4px">
+                    ${a.area_name || a.area_code || '-'}
+                    ${isSdu ? '<span style="color:var(--success);font-weight:600;font-size:11px">(SDU)</span>' : ''}
+                    ${a.is_primary && !isSdu ? '<span style="color:var(--accent);font-weight:600;font-size:11px">(主区域)</span>' : ''}
+                    ${!isSdu ? `<button class="btn btn-sm btn-danger" style="margin-left:6px" onclick="removePersonnelArea('${id}','${a.area_id}')">移除</button>` : ''}
+                </p>`;
+            }).join('');
+        } else { html += '<p style="color:var(--text-muted)">未关联区域（请在区域管理中设置区域负责人）</p>'; }
+
+        // Lines — 机种自动同步，无需手动添加
+        html += `<hr style="margin:12px 0;border-color:var(--border)"><p style="font-weight:700;margin-bottom:6px">关联线体 <span style="font-size:11px;color:var(--text-muted)">（机种自动同步）</span></p>`;
+        if (lines.length) {
+            html += lines.map(l => {
+                const isModel = l.source === 'model';
+                return `<p style="margin-bottom:4px">
+                    ${l.line_name || l.line_code || '-'}
+                    ${isModel ? '<span style="color:var(--purple);font-weight:600;font-size:11px">(机种)</span>' : ` ${badge(l.role_on_line)}`}
+                    ${!isModel ? `<button class="btn btn-sm btn-danger" style="margin-left:6px" onclick="removePersonnelLine('${id}','${l.line_id}')">移除</button>` : ''}
+                </p>`;
+            }).join('');
+        } else { html += '<p style="color:var(--text-muted)">未关联线体（关联机种后自动同步）</p>'; }
+
+        // Models — 手动增删，增删后线体自动同步
+        html += `<hr style="margin:12px 0;border-color:var(--border)"><p style="font-weight:700;margin-bottom:6px">关联机种 <span style="font-size:11px;color:var(--text-muted)">（手动管理）</span></p>`;
+        if (models.length) {
+            html += models.map(m => `<p style="margin-bottom:4px">${m.model_name || m.model_code || '-'} ${badge(m.role)} <button class="btn btn-sm btn-danger" style="margin-left:6px" onclick="removePersonnelModel('${id}','${m.model_id}')">移除</button></p>`).join('');
+        } else { html += '<p style="color:var(--text-muted)">未关联机种</p>'; }
+        html += `<div style="margin-top:8px;display:flex;gap:6px;align-items:center">
+            <select id="modal-add-model" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);font-size:12px;flex:1"></select>
+            <button class="btn btn-sm btn-primary" onclick="addPersonnelModel('${id}')">添加机种</button>
+        </div>`;
+
+        showModal('人员详情 - ' + p.name, html);
+
+        // Populate model select
+        const modelList = await api('/models').catch(() => []);
+        const modelSel = document.getElementById('modal-add-model');
+        modelSel.innerHTML = '<option value="">选择机种</option>';
+        modelList.forEach(m => { modelSel.innerHTML += `<option value="${m.id}">${m.model_name} (${m.model_code})</option>`; });
+    } catch (e) { toast('查询失败: ' + e.message, 'error'); }
+}
+
+async function addPersonnelModel(personnelId) {
+    const modelId = document.getElementById('modal-add-model').value;
+    if (!modelId) { toast('请选择机种', 'error'); return; }
+    try {
+        await api(`/personnel/${personnelId}/models/${modelId}`, { method: 'POST' });
+        toast('机种关联成功（线体已自动同步）', 'success');
+        viewPersonnelDetail(personnelId);
+    } catch (e) { toast('关联失败: ' + e.message, 'error'); }
+}
+
+async function removePersonnelModel(personnelId, modelId) {
+    if (!confirm('确定移除该机种关联？（关联线体也将被移除）')) return;
+    try {
+        await api(`/personnel/${personnelId}/models/${modelId}`, { method: 'DELETE' });
+        toast('已移除', 'success');
+        viewPersonnelDetail(personnelId);
+    } catch (e) { toast('移除失败: ' + e.message, 'error'); }
+}
+
+async function removePersonnelArea(personnelId, areaId) {
+    if (!confirm('确定移除该区域关联？')) return;
+    try {
+        await api(`/personnel/${personnelId}/areas/${areaId}`, { method: 'DELETE' });
+        toast('已移除', 'success');
+        viewPersonnelDetail(personnelId);
+    } catch (e) { toast('移除失败: ' + e.message, 'error'); }
+}
+
+async function removePersonnelLine(personnelId, lineId) {
+    if (!confirm('确定移除该线体关联？')) return;
+    try {
+        await api(`/personnel/${personnelId}/lines/${lineId}`, { method: 'DELETE' });
+        toast('已移除', 'success');
+        viewPersonnelDetail(personnelId);
+    } catch (e) { toast('移除失败: ' + e.message, 'error'); }
+}
+
+async function deletePersonnel(id) {
+    if (!confirm('确定删除该人员？')) return;
+    try {
+        await api(`/personnel/${id}`, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        allPersonnel = [];
+        loadPersonnel();
+    } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// Areas
+// ============================================================
+let editingAreaId = null;
+let aDaySDUs = [];    // [{ id, name }] - 白班SDU列表
+let aNightSDUs = [];  // [{ id, name }] - 夜班SDU列表
+let allAreaSDUs = []; // 所有区域SDU记录 [{ id, area_id, personnel_id, shift }]
+
+function findPersonnelName(pid) {
+    const p = allPersonnel.find(x => x.id === pid);
+    return p ? p.name : pid;
+}
+
+function renderSduTags() {
+    const dayTags = document.getElementById('a-day-sdu-tags');
+    dayTags.innerHTML = aDaySDUs.map((s, i) => `<span class="sdu-tag">${s.name}<span class="sdu-tag-remove" onclick="removeSduTag('day',${i})">&times;</span></span>`).join('');
+    const nightTags = document.getElementById('a-night-sdu-tags');
+    nightTags.innerHTML = aNightSDUs.map((s, i) => `<span class="sdu-tag night-tag">${s.name}<span class="sdu-tag-remove" onclick="removeSduTag('night',${i})">&times;</span></span>`).join('');
+}
+
+function addSduTag(shift) {
+    const selId = shift === 'day' ? 'a-day-sdu-pick' : 'a-night-sdu-pick';
+    const pid = document.getElementById(selId).value;
+    if (!pid) { toast('请先选择人员', 'error'); return; }
+    const list = shift === 'day' ? aDaySDUs : aNightSDUs;
+    if (list.some(s => s.id === pid)) { toast('该人员已添加', 'error'); return; }
+    const name = findPersonnelName(pid);
+    list.push({ id: pid, name: name });
+    renderSduTags();
+}
+
+function removeSduTag(shift, idx) {
+    const list = shift === 'day' ? aDaySDUs : aNightSDUs;
+    list.splice(idx, 1);
+    renderSduTags();
+}
+
+async function loadAllSDUPersonnel() {
+    // 只显示岗位为 SDU 的人员
+    const sduPersonnel = await api('/personnel?job_id=SDU').catch(() => []);
+    ['a-day-sdu-pick','a-night-sdu-pick'].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = '<option value="">选择人员</option>';
+        sduPersonnel.forEach(p => {
+            sel.innerHTML += `<option value="${p.id}">${p.name} (${p.job_number})</option>`;
+        });
+    });
+}
+
+async function createArea() {
+    try {
+        const data = {
+            code: document.getElementById('a-code').value,
+            name: document.getElementById('a-name').value,
+            factory: selVal('a-factory'),
+            area_type: document.getElementById('a-type').value,
+        };
+        if (!data.code || !data.name) { toast('编码和名称必填', 'error'); return; }
+        let areaId = editingAreaId;
+        if (editingAreaId) {
+            await api(`/areas/${editingAreaId}`, { method: 'PUT', body: data });
+            toast('区域修改成功', 'success');
+        } else {
+            const res = await api('/areas', { method: 'POST', body: data });
+            areaId = res.id;
+            toast('区域添加成功', 'success');
+            ['a-code','a-name'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('a-factory').value = '';
+        }
+        // 保存SDU关联：先删后加
+        if (editingAreaId) {
+            // 获取现有SDU并全部删除
+            const existing = await api(`/areas/${areaId}/sdus`).catch(() => []);
+            await Promise.all(existing.map(s => api(`/areas/${areaId}/sdus/${s.id}`, { method: 'DELETE' }).catch(() => {})));
+        }
+        // 添加当前选中的SDU
+        for (const s of aDaySDUs) {
+            await api(`/areas/${areaId}/sdus`, { method: 'POST', body: { personnel_id: s.id, shift: 'day' } }).catch(() => {});
+        }
+        for (const s of aNightSDUs) {
+            await api(`/areas/${areaId}/sdus`, { method: 'POST', body: { personnel_id: s.id, shift: 'night' } }).catch(() => {});
+        }
+        if (editingAreaId) cancelAreaEdit();
+        loadAreas();
+    } catch (e) { toast(editingAreaId ? '修改失败: ' : '添加失败: ' + e.message, 'error'); }
+}
+
+let allAreas = [];
+
+async function editArea(id) {
+    try {
+        if (!allAreas.length) allAreas = await api('/areas');
+        let a = allAreas.find(x => x.id === id);
+        if (!a) { const all = await api('/areas'); a = all.find(x => x.id === id); }
+        if (!a) { toast('区域信息未找到', 'error'); return; }
+        editingAreaId = id;
+        document.getElementById('a-code').value = a.code || '';
+        document.getElementById('a-name').value = a.name || '';
+        document.getElementById('a-factory').value = a.factory || '';
+        document.getElementById('a-type').value = a.area_type || 'production';
+        // 加载SDU列表
+        await loadAllSDUPersonnel();
+        const sdus = await api(`/areas/${id}/sdus`).catch(() => []);
+        aDaySDUs = sdus.filter(s => s.shift === 'day').map(s => ({ id: s.personnel_id, name: findPersonnelName(s.personnel_id) }));
+        aNightSDUs = sdus.filter(s => s.shift === 'night').map(s => ({ id: s.personnel_id, name: findPersonnelName(s.personnel_id) }));
+        renderSduTags();
+        document.getElementById('a-submit-btn').textContent = '保存修改';
+        document.getElementById('a-submit-btn').className = 'btn btn-info';
+        document.getElementById('a-cancel-btn').style.display = '';
+        document.getElementById('a-edit-hint').classList.add('show');
+        document.getElementById('page-areas').scrollIntoView({ behavior: 'smooth' });
+    } catch (e) { toast('加载区域信息失败: ' + e.message, 'error'); }
+}
+
+function cancelAreaEdit() {
+    editingAreaId = null;
+    ['a-code','a-name'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('a-factory').value = '';
+    document.getElementById('a-type').value = 'production';
+    aDaySDUs = [];
+    aNightSDUs = [];
+    renderSduTags();
+    document.getElementById('a-submit-btn').textContent = '添加';
+    document.getElementById('a-submit-btn').className = 'btn btn-primary';
+    document.getElementById('a-cancel-btn').style.display = 'none';
+    document.getElementById('a-edit-hint').classList.remove('show');
+}
+
+async function loadAreas() {
+    try {
+        allAreas = await api('/areas');
+        const list = allAreas;
+        const tbody = document.getElementById('area-list');
+        if (!allPersonnel.length) allPersonnel = await api('/personnel').catch(() => []);
+        const pMap = Object.fromEntries(allPersonnel.map(p => [p.id, p.name]));
+        // 加载所有SDU关联
+        allAreaSDUs = await api('/areas-sdus').catch(() => []);
+        if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty">暂无区域</td></tr>'; return; }
+        tbody.innerHTML = list.map(a => {
+            const dayNames = allAreaSDUs.filter(s => s.area_id === a.id && s.shift === 'day').map(s => pMap[s.personnel_id] || s.personnel_id.substring(0,8));
+            const nightNames = allAreaSDUs.filter(s => s.area_id === a.id && s.shift === 'night').map(s => pMap[s.personnel_id] || s.personnel_id.substring(0,8));
+            return `
+            <tr>
+                <td style="font-weight:600">${a.code}</td>
+                <td>${a.name}</td>
+                <td>${a.factory || '-'}</td>
+                <td>${badge(a.area_type)}</td>
+                <td>${dayNames.length ? dayNames.join(', ') : '-'}</td>
+                <td>${nightNames.length ? nightNames.join(', ') : '-'}</td>
+                <td class="btn-group">
+                    <button class="btn btn-sm btn-info" onclick="editArea('${a.id}')">编辑</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteArea('${a.id}')">删除</button>
+                </td>
+            </tr>
+        `; }).join('');
+        updateSelect('l-area', list, 'id', 'name');
+        // 初始化SDU选择器
+        await loadAllSDUPersonnel();
+        if (!editingAreaId) { aDaySDUs = []; aNightSDUs = []; renderSduTags(); }
+    } catch (e) { toast('加载区域失败: ' + e.message, 'error'); }
+}
+
+async function deleteArea(id) {
+    if (!confirm('确定删除该区域？')) return;
+    try {
+        await api(`/areas/${id}`, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadAreas();
+    } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// Models
+// ============================================================
+let allModels = [];
+let editingModelId = null;
+
+async function loadModels() {
+    try {
+        allModels = await api('/models');
+        updateSelect('l-model', allModels, 'id', 'model_name');
+    } catch (e) { allModels = []; }
+}
+
+async function createModel() {
+    try {
+        const data = {
+            model_code: document.getElementById('m-code').value,
+            model_name: document.getElementById('m-name').value,
+            english_name: document.getElementById('m-english-name').value || null,
+            model_type: document.getElementById('m-type').value,
+            product_type: document.getElementById('m-product-type').value || null,
+        };
+        if (!data.model_code || !data.model_name) { toast('机种编码和名称必填', 'error'); return; }
+        if (editingModelId) {
+            await api(`/models/${editingModelId}`, { method: 'PUT', body: data });
+            toast('机种修改成功', 'success');
+            cancelModelEdit();
+        } else {
+            await api('/models', { method: 'POST', body: data });
+            toast('机种添加成功', 'success');
+            clearModelForm();
+        }
+        allModels = [];
+        loadModelsPage();
+    } catch (e) { toast(editingModelId ? '修改失败: ' : '添加失败: ' + e.message, 'error'); }
+}
+
+async function editModel(id) {
+    try {
+        if (!allModels.length) allModels = await api('/models');
+        let m = allModels.find(x => x.id === id);
+        if (!m) { m = await api(`/models/${id}`); }
+        if (!m) { toast('机种信息未找到', 'error'); return; }
+        editingModelId = id;
+        document.getElementById('m-code').value = m.model_code || '';
+        document.getElementById('m-name').value = m.model_name || '';
+        document.getElementById('m-english-name').value = m.english_name || '';
+        document.getElementById('m-type').value = m.model_type || 'MP';
+        document.getElementById('m-product-type').value = m.product_type || '';
+        document.getElementById('m-submit-btn').textContent = '保存修改';
+        document.getElementById('m-submit-btn').className = 'btn btn-info';
+        document.getElementById('m-cancel-btn').style.display = '';
+        document.getElementById('m-edit-hint').classList.add('show');
+        document.getElementById('page-models').scrollIntoView({ behavior: 'smooth' });
+    } catch (e) { toast('加载机种信息失败: ' + e.message, 'error'); }
+}
+
+function cancelModelEdit() {
+    editingModelId = null;
+    clearModelForm();
+    document.getElementById('m-submit-btn').textContent = '添加';
+    document.getElementById('m-submit-btn').className = 'btn btn-primary';
+    document.getElementById('m-cancel-btn').style.display = 'none';
+    document.getElementById('m-edit-hint').classList.remove('show');
+}
+
+function clearModelForm() {
+    document.getElementById('m-code').value = '';
+    document.getElementById('m-name').value = '';
+    document.getElementById('m-english-name').value = '';
+    document.getElementById('m-type').value = 'MP';
+    document.getElementById('m-product-type').value = '';
+}
+
+async function deleteModel(id) {
+    if (!confirm('确定删除该机种？关联的线体将失去机种关联。')) return;
+    try {
+        await api(`/models/${id}`, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        allModels = [];
+        loadModelsPage();
+    } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+}
+
+async function loadModelsPage() {
+    try {
+        const modelType = selVal('m-filter-type');
+        const productType = selVal('m-filter-product');
+        let url = '/models?';
+        const params = [];
+        if (modelType) params.push('model_type=' + modelType);
+        if (productType) params.push('product_type=' + productType);
+        url += params.join('&');
+        allModels = await api(url);
+        updateSelect('l-model', allModels, 'id', 'model_name');
+
+        const lines = await api('/lines').catch(() => []);
+        const modelLineCount = {};
+        lines.forEach(l => { if (l.model_id) modelLineCount[l.model_id] = (modelLineCount[l.model_id] || 0) + 1; });
+
+        // Load personnel for model owners
+        if (!allPersonnel.length) allPersonnel = await api('/personnel').catch(() => []);
+
+        const tbody = document.getElementById('model-list');
+        if (!allModels.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty">暂无机种</td></tr>'; return; }
+        const productTypeLabels = { IPHONE: 'IPHONE', PAD: 'PAD', MAC: 'MAC', MSFT: 'MSFT', ACC: 'ACC' };
+
+        // Load model personnel for each model
+        const modelPersonnelMap = {};
+        for (const m of allModels) {
+            try {
+                const pList = await api(`/models/${m.id}/personnel`);
+                modelPersonnelMap[m.id] = pList;
+            } catch (e) { modelPersonnelMap[m.id] = []; }
+        }
+
+        tbody.innerHTML = allModels.map(m => {
+            const personnel = modelPersonnelMap[m.id] || [];
+            const ownerNames = personnel.filter(p => p.role === 'owner').map(p => p.personnel_name).join(', ') || '-';
+            return `
+            <tr>
+                <td style="font-weight:600">${m.model_code}</td>
+                <td>${m.model_name}</td>
+                <td>${m.english_name || '-'}</td>
+                <td>${m.model_type === 'NPI' ? '<span class="badge badge-npi">NPI</span>' : '<span class="badge badge-mp">MP</span>'}</td>
+                <td>${productTypeLabels[m.product_type] || m.product_type || '-'}</td>
+                <td>${ownerNames}</td>
+                <td>${modelLineCount[m.id] || 0}</td>
+                <td class="btn-group">
+                    <button class="btn btn-sm btn-info" onclick="editModel('${m.id}')">编辑</button>
+                    <button class="btn btn-sm btn-outline" onclick="viewModelDetail('${m.id}')">负责人/站别</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteModel('${m.id}')">删除</button>
+                </td>
+            </tr>
+        `}).join('');
+    } catch (e) { toast('加载机种失败: ' + e.message, 'error'); }
+}
+
+async function viewModelDetail(modelId) {
+    try {
+        const [personnel, stations, allStations, allPersonnelList] = await Promise.all([
+            api(`/models/${modelId}/personnel`).catch(() => []),
+            api(`/models/${modelId}/stations`).catch(() => []),
+            api('/stations').catch(() => []),
+            api('/personnel').catch(() => []),
+        ]);
+        // 只显示岗位为NPI和产品工程师的人员作为机种负责人
+        const npiPersonnel = allPersonnelList.filter(p => p.job_id === 'NPI' || p.job_id === '产品工程师');
+        const m = allModels.find(x => x.id === modelId);
+        const title = m ? `机种详情 - ${m.model_name}` : '机种详情';
+
+        let html = '';
+
+        // Personnel
+        html += `<p style="font-weight:700;margin-bottom:8px">负责人列表</p>`;
+        if (personnel.length) {
+            html += '<table style="width:100%;font-size:12px;margin-bottom:12px"><thead><tr><th>姓名</th><th>角色</th><th>操作</th></tr></thead><tbody>';
+            personnel.forEach(p => {
+                html += `<tr><td>${p.personnel_name || '-'}</td><td>${badge(p.role)}</td><td><button class="btn btn-sm btn-danger" onclick="removeModelPersonnel('${modelId}','${p.personnel_id}','${p.role}')">移除</button></td></tr>`;
+            });
+            html += '</tbody></table>';
+        } else {
+            html += '<p style="color:var(--text-muted);margin-bottom:12px">暂无负责人</p>';
+        }
+        html += `<div style="margin-bottom:16px;display:flex;gap:8px;align-items:flex-end">
+            <div class="form-group"><label>添加人员</label><select id="modal-model-personnel" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);font-size:12px"><option value="">选择人员</option>${npiPersonnel.map(p => `<option value="${p.id}">${p.name} (${p.job_number})</option>`).join('')}</select></div>
+            <div class="form-group"><label>角色</label><select id="modal-model-role" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);font-size:12px"><option value="owner">负责人</option><option value="backup">备援</option></select></div>
+            <button class="btn btn-sm btn-primary" onclick="addModelPersonnel('${modelId}')">添加</button>
+        </div>`;
+
+        // Stations
+        html += `<hr style="margin:12px 0;border-color:var(--border)"><p style="font-weight:700;margin-bottom:8px">关联站别</p>`;
+        if (stations.length) {
+            html += '<table style="width:100%;font-size:12px;margin-bottom:12px"><thead><tr><th>站别编码</th><th>站别名称</th><th>操作</th></tr></thead><tbody>';
+            stations.forEach(s => {
+                html += `<tr><td>${s.station_code || '-'}</td><td>${s.station_name || '-'}</td><td><button class="btn btn-sm btn-danger" onclick="removeModelStation('${modelId}','${s.station_id}')">移除</button></td></tr>`;
+            });
+            html += '</tbody></table>';
+        } else {
+            html += '<p style="color:var(--text-muted);margin-bottom:12px">暂无关联站别</p>';
+        }
+        const availableStations = allStations.filter(s => !stations.find(ls => ls.station_id === s.id));
+        html += `<div style="display:flex;gap:8px;align-items:flex-end">
+            <div class="form-group"><label>添加站别</label><select id="modal-model-station" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);font-size:12px"><option value="">选择站别</option>${availableStations.map(s => `<option value="${s.id}">${s.station_name} (${s.station_code})</option>`).join('')}</select></div>
+            <button class="btn btn-sm btn-primary" onclick="addModelStation('${modelId}')">添加</button>
+        </div>`;
+
+        showModal(title, html);
+    } catch (e) { toast('加载机种详情失败: ' + e.message, 'error'); }
+}
+
+async function addModelPersonnel(modelId) {
+    const personnelId = document.getElementById('modal-model-personnel').value;
+    const role = document.getElementById('modal-model-role').value;
+    if (!personnelId) { toast('请选择人员', 'error'); return; }
+    try {
+        await api(`/models/${modelId}/personnel/${personnelId}?role=${role}`, { method: 'POST' });
+        toast('添加负责人成功', 'success');
+        viewModelDetail(modelId);
+        loadModelsPage();
+    } catch (e) { toast('添加失败: ' + e.message, 'error'); }
+}
+
+async function removeModelPersonnel(modelId, personnelId, role) {
+    if (!confirm('确定移除该负责人？')) return;
+    try {
+        await api(`/models/${modelId}/personnel/${personnelId}?role=${role}`, { method: 'DELETE' });
+        toast('已移除', 'success');
+        viewModelDetail(modelId);
+        loadModelsPage();
+    } catch (e) { toast('移除失败: ' + e.message, 'error'); }
+}
+
+async function addModelStation(modelId) {
+    const stationId = document.getElementById('modal-model-station').value;
+    if (!stationId) { toast('请选择站别', 'error'); return; }
+    try {
+        await api(`/models/${modelId}/stations/${stationId}`, { method: 'POST' });
+        toast('添加站别关联成功', 'success');
+        viewModelDetail(modelId);
+    } catch (e) { toast('添加失败: ' + e.message, 'error'); }
+}
+
+async function removeModelStation(modelId, stationId) {
+    if (!confirm('确定移除该站别关联？')) return;
+    try {
+        await api(`/models/${modelId}/stations/${stationId}`, { method: 'DELETE' });
+        toast('已移除', 'success');
+        viewModelDetail(modelId);
+    } catch (e) { toast('移除失败: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// Lines
+// ============================================================
+let editingLineId = null;
+let allLines = [];
+
+function syncLineTypeFromModel() {
+    const modelId = selVal('l-model');
+    if (!modelId) return;
+    const model = allModels.find(m => m.id === modelId);
+    if (model && model.model_type) {
+        document.getElementById('l-status').value = model.model_type;
+    }
+}
+
+async function createLine() {
+    try {
+        const data = {
+            line_code: document.getElementById('l-code').value,
+            line_name: document.getElementById('l-name').value,
+            area_id: selVal('l-area'),
+            line_type: document.getElementById('l-status').value,
+            line_category: document.getElementById('l-category').value || null,
+            model_id: selVal('l-model'),
+            standard_uph: parseInt(document.getElementById('l-standard-uph').value) || null,
+            actual_uph: parseInt(document.getElementById('l-actual-uph').value) || null,
+            run_status: document.getElementById('l-run-status').value,
+        };
+        if (!data.line_code || !data.line_name || !data.area_id) { toast('编码、名称和区域必填', 'error'); return; }
+        if (editingLineId) {
+            await api(`/lines/${editingLineId}`, { method: 'PUT', body: data });
+            toast('线体修改成功', 'success');
+            cancelLineEdit();
+        } else {
+            await api('/lines', { method: 'POST', body: data });
+            toast('线体添加成功', 'success');
+        }
+        loadLines();
+    } catch (e) { toast(editingLineId ? '修改失败: ' : '添加失败: ' + e.message, 'error'); }
+}
+
+async function editLine(id) {
+    try {
+        await loadAreas();
+        await loadModels();
+        if (!allLines.length) allLines = await api('/lines');
+        let l = allLines.find(x => x.id === id);
+        if (!l) { toast('线体信息未找到', 'error'); return; }
+        editingLineId = id;
+        document.getElementById('l-code').value = l.line_code || '';
+        document.getElementById('l-name').value = l.line_name || '';
+        document.getElementById('l-area').value = l.area_id || '';
+        document.getElementById('l-status').value = l.line_type || 'MP';
+        document.getElementById('l-category').value = l.line_category || '';
+        document.getElementById('l-model').value = l.model_id || '';
+        syncLineTypeFromModel();
+        if (!selVal('l-model')) {
+            document.getElementById('l-status').value = l.line_type || 'MP';
+        }
+        document.getElementById('l-standard-uph').value = l.standard_uph || '';
+        document.getElementById('l-actual-uph').value = l.actual_uph || '';
+        document.getElementById('l-run-status').value = l.run_status || 'running';
+        document.getElementById('l-submit-btn').textContent = '保存修改';
+        document.getElementById('l-submit-btn').className = 'btn btn-info';
+        document.getElementById('l-cancel-btn').style.display = '';
+        document.getElementById('l-edit-hint').classList.add('show');
+        document.getElementById('page-lines').scrollIntoView({ behavior: 'smooth' });
+    } catch (e) { toast('加载线体信息失败: ' + e.message, 'error'); }
+}
+
+function cancelLineEdit() {
+    editingLineId = null;
+    document.getElementById('l-code').value = '';
+    document.getElementById('l-name').value = '';
+    document.getElementById('l-area').value = '';
+    document.getElementById('l-status').value = 'MP';
+    document.getElementById('l-category').value = '';
+    document.getElementById('l-model').value = '';
+    document.getElementById('l-standard-uph').value = '';
+    document.getElementById('l-actual-uph').value = '';
+    document.getElementById('l-run-status').value = 'running';
+    document.getElementById('l-submit-btn').textContent = '添加';
+    document.getElementById('l-submit-btn').className = 'btn btn-primary';
+    document.getElementById('l-cancel-btn').style.display = 'none';
+    document.getElementById('l-edit-hint').classList.remove('show');
+}
+
+async function deleteLine(id) {
+    if (!confirm('确定删除该线体？')) return;
+    try {
+        await api(`/lines/${id}`, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadLines();
+    } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+}
+
+async function viewLineStations(lineId) {
+    try {
+        const [stations, allStations] = await Promise.all([
+            api(`/lines/${lineId}/stations`).catch(() => []),
+            api('/stations').catch(() => []),
+        ]);
+        const l = allLines.find(x => x.id === lineId);
+        const title = l ? `线体站别 - ${l.line_name}` : '线体站别';
+
+        let html = '';
+        if (stations.length) {
+            html += '<table style="width:100%;font-size:12px;margin-bottom:12px"><thead><tr><th>站别编码</th><th>站别名称</th><th>操作</th></tr></thead><tbody>';
+            stations.forEach(s => {
+                html += `<tr><td>${s.station_code || '-'}</td><td>${s.station_name || '-'}</td><td><button class="btn btn-sm btn-danger" onclick="removeLineStation('${lineId}','${s.station_id}')">移除</button></td></tr>`;
+            });
+            html += '</tbody></table>';
+        } else {
+            html += '<p style="color:var(--text-muted);margin-bottom:12px">暂无关联站别</p>';
+        }
+        const availableStations = allStations.filter(s => !stations.find(ls => ls.station_id === s.id));
+        html += `<div style="display:flex;gap:8px;align-items:flex-end">
+            <div class="form-group"><label>添加站别</label><select id="modal-line-station" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);font-size:12px"><option value="">选择站别</option>${availableStations.map(s => `<option value="${s.id}">${s.station_name} (${s.station_code})</option>`).join('')}</select></div>
+            <button class="btn btn-sm btn-primary" onclick="addLineStation('${lineId}')">添加</button>
+        </div>`;
+
+        showModal(title, html);
+    } catch (e) { toast('加载站别失败: ' + e.message, 'error'); }
+}
+
+async function addLineStation(lineId) {
+    const stationId = document.getElementById('modal-line-station').value;
+    if (!stationId) { toast('请选择站别', 'error'); return; }
+    try {
+        await api(`/lines/${lineId}/stations/${stationId}`, { method: 'POST' });
+        toast('添加站别关联成功', 'success');
+        viewLineStations(lineId);
+    } catch (e) { toast('添加失败: ' + e.message, 'error'); }
+}
+
+async function removeLineStation(lineId, stationId) {
+    if (!confirm('确定移除该站别关联？')) return;
+    try {
+        await api(`/lines/${lineId}/stations/${stationId}`, { method: 'DELETE' });
+        toast('已移除', 'success');
+        viewLineStations(lineId);
+    } catch (e) { toast('移除失败: ' + e.message, 'error'); }
+}
+
+async function loadLines() {
+    try {
+        await loadModels();
+        allLines = await api('/lines');
+        const areas = await api('/areas').catch(() => []);
+        const areaMap = Object.fromEntries(areas.map(a => [a.id, a.name]));
+        const models = await api('/models').catch(() => []);
+        const modelMap = Object.fromEntries(models.map(m => [m.id, m.model_name]));
+        const categoryLabels = { low_speed: '低速线', high_speed: '高速线', manual: '手动线', auto: '自动线' };
+        const tbody = document.getElementById('line-list');
+        if (!allLines.length) { tbody.innerHTML = '<tr><td colspan="11" class="empty">暂无线体</td></tr>'; return; }
+        tbody.innerHTML = allLines.map(l => `
+            <tr>
+                <td style="font-weight:600">${l.line_code}</td>
+                <td>${l.line_name}</td>
+                <td>${areaMap[l.area_id] || l.area_id}</td>
+                <td>${l.line_type === 'NPI' ? 'NPI' : '量产'}</td>
+                <td>${categoryLabels[l.line_category] || l.line_category || '-'}</td>
+                <td>${modelMap[l.model_id] || '-'}</td>
+                <td>${l.standard_uph || '-'}</td>
+                <td>${l.actual_uph || '-'}</td>
+                <td>${badge(l.run_status)}</td>
+                <td>${l.is_npi ? '<span style="color:var(--accent);font-weight:600">是</span>' : '否'}</td>
+                <td class="btn-group">
+                    <button class="btn btn-sm btn-info" onclick="editLine('${l.id}')">编辑</button>
+                    <button class="btn btn-sm btn-outline" onclick="viewLineStations('${l.id}')">站别</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteLine('${l.id}')">删除</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (e) { toast('加载线体失败: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// Stations
+// ============================================================
+let editingStationId = null;
+let allStations = [];
+
+async function createStation() {
+    try {
+        const data = {
+            station_code: document.getElementById('s-code').value,
+            station_name: document.getElementById('s-name').value,
+            terminal_ip: document.getElementById('s-ip').value || null,
+        };
+        if (!data.station_code || !data.station_name) { toast('编码和名称必填', 'error'); return; }
+        if (editingStationId) {
+            await api(`/stations/${editingStationId}`, { method: 'PUT', body: data });
+            toast('站别修改成功', 'success');
+            cancelStationEdit();
+        } else {
+            await api('/stations', { method: 'POST', body: data });
+            toast('站别添加成功', 'success');
+        }
+        loadStations();
+    } catch (e) { toast(editingStationId ? '修改失败: ' : '添加失败: ' + e.message, 'error'); }
+}
+
+async function editStation(id) {
+    try {
+        if (!allStations.length) allStations = await api('/stations');
+        let s = allStations.find(x => x.id === id);
+        if (!s) { toast('站别信息未找到', 'error'); return; }
+        editingStationId = id;
+        document.getElementById('s-code').value = s.station_code || '';
+        document.getElementById('s-name').value = s.station_name || '';
+        document.getElementById('s-ip').value = s.terminal_ip || '';
+        document.getElementById('s-submit-btn').textContent = '保存修改';
+        document.getElementById('s-submit-btn').className = 'btn btn-info';
+        document.getElementById('s-cancel-btn').style.display = '';
+        document.getElementById('s-edit-hint').classList.add('show');
+        document.getElementById('page-stations').scrollIntoView({ behavior: 'smooth' });
+    } catch (e) { toast('加载站别信息失败: ' + e.message, 'error'); }
+}
+
+function cancelStationEdit() {
+    editingStationId = null;
+    document.getElementById('s-code').value = '';
+    document.getElementById('s-name').value = '';
+    document.getElementById('s-ip').value = '';
+    document.getElementById('s-submit-btn').textContent = '添加';
+    document.getElementById('s-submit-btn').className = 'btn btn-primary';
+    document.getElementById('s-cancel-btn').style.display = 'none';
+    document.getElementById('s-edit-hint').classList.remove('show');
+}
+
+async function deleteStation(id) {
+    if (!confirm('确定删除该站别？')) return;
+    try {
+        await api(`/stations/${id}`, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadStations();
+    } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+}
+
+async function loadStations() {
+    try {
+        const list = await api('/stations');
+        const tbody = document.getElementById('station-list');
+        allStations = list;
+        if (!list.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty">暂无站别</td></tr>'; return; }
+        tbody.innerHTML = list.map(s => `
+            <tr>
+                <td style="font-weight:600">${s.station_code}</td>
+                <td>${s.station_name}</td>
+                <td>${s.terminal_ip || '-'}</td>
+                <td class="btn-group">
+                    <button class="btn btn-sm btn-info" onclick="editStation('${s.id}')">编辑</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteStation('${s.id}')">删除</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (e) { toast('加载站别失败: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// Channel Management
+// ============================================================
+let channelModels = [];
+let channelStations = [];
+
+async function loadChannelsPage() {
+    try {
+        const [models, stations] = await Promise.all([
+            api('/models').catch(() => []),
+            api('/stations').catch(() => []),
+        ]);
+        channelModels = models;
+        channelStations = stations;
+
+        // populate model selects
+        const modelSelects = ['ch-model', 'ch-filter-model'];
+        modelSelects.forEach(sid => {
+            const sel = document.getElementById(sid);
+            const current = sel.value;
+            sel.innerHTML = '<option value="">选择机种</option>';
+            models.forEach(m => { sel.innerHTML += `<option value="${m.id}">${m.model_code} - ${m.model_name}</option>`; });
+            sel.value = current;
+        });
+
+        // populate station select
+        const stSel = document.getElementById('ch-station');
+        stSel.innerHTML = '<option value="">选择站别</option>';
+        stations.forEach(s => { stSel.innerHTML += `<option value="${s.id}">${s.station_name} (${s.station_code})</option>`; });
+
+        loadChannelsGrouped();
+        loadChannelList();
+    } catch (e) {}
+}
+
+async function onChannelModelChange() {
+    // 机种变化时，级联更新站别列表（只显示该机种关联的站别）
+    const modelId = document.getElementById('ch-model').value;
+    const stSel = document.getElementById('ch-station');
+    stSel.innerHTML = '<option value="">选择站别</option>';
+    if (!modelId) {
+        channelStations.forEach(s => { stSel.innerHTML += `<option value="${s.id}">${s.station_name} (${s.station_code})</option>`; });
+        return;
+    }
+    try {
+        const links = await api('/models/' + modelId + '/stations').catch(() => []);
+        const stationIds = links.map(l => l.station_id);
+        channelStations.filter(s => stationIds.includes(s.id)).forEach(s => {
+            stSel.innerHTML += `<option value="${s.id}">${s.station_name} (${s.station_code})</option>`;
+        });
+    } catch (e) {
+        channelStations.forEach(s => { stSel.innerHTML += `<option value="${s.id}">${s.station_name} (${s.station_code})</option>`; });
+    }
+}
+
+async function createChannel() {
+    const modelId = document.getElementById('ch-model').value;
+    const lineCategory = document.getElementById('ch-line-category').value;
+    const stationId = document.getElementById('ch-station').value;
+    const channelCount = parseInt(document.getElementById('ch-count').value) || 1;
+    if (!modelId || !lineCategory || !stationId) { toast('请选择机种、机种类型和站别', 'error'); return; }
+    try {
+        await api('/line-station-channels', {
+            method: 'POST',
+            body: { model_id: modelId, line_category: lineCategory, station_id: stationId, channel_count: channelCount },
+        });
+        toast('通道配置添加成功', 'success');
+        document.getElementById('ch-count').value = '1';
+        loadChannelsGrouped();
+        loadChannelList();
+    } catch (e) { toast('添加失败: ' + e.message, 'error'); }
+}
+
+async function deleteChannel(id) {
+    if (!confirm('确定删除该通道配置？')) return;
+    try {
+        await api(`/line-station-channels/${id}`, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadChannelsGrouped();
+        loadChannelList();
+    } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+}
+
+async function loadChannelsGrouped() {
+    try {
+        const grouped = await api('/channels/grouped');
+        const filterModelId = document.getElementById('ch-filter-model').value;
+        const container = document.getElementById('channel-grouped-view');
+
+        if (!Object.keys(grouped).length) {
+            container.innerHTML = '<div class="empty-state" style="text-align:center;padding:40px;color:var(--text-muted)">暂无通道配置，请先添加通道</div>';
+            return;
+        }
+
+        const catLabels = {auto:'自动线',low_speed:'低速线',high_speed:'高速线',manual:'手动线'};
+
+        let html = '';
+        for (const [modelCode, categories] of Object.entries(grouped)) {
+            // Filter by model if selected
+            if (filterModelId) {
+                const matchModel = channelModels.find(m => m.id === filterModelId);
+                if (matchModel && matchModel.model_code !== modelCode) continue;
+            }
+            html += `<div style="margin-bottom:24px">`;
+            html += `<div style="font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:10px;padding:8px 12px;background:var(--accent-light);border-radius:var(--radius-sm);border-left:3px solid var(--accent)">${modelCode}</div>`;
+            html += `<table style="width:100%;border-collapse:collapse">`;
+            html += `<thead><tr style="background:var(--bg-input);font-size:12px;color:var(--text-secondary)"><th style="padding:8px 12px;text-align:left;width:120px">机种类型</th><th style="padding:8px 12px;text-align:left;width:100px">站别</th><th style="padding:8px 12px;text-align:left;width:80px">通道数</th><th style="padding:8px 12px;text-align:left">操作</th></tr></thead>`;
+
+            let rowNum = 0;
+            for (const [catKey, catData] of Object.entries(categories)) {
+                const stationEntries = Object.entries(catData.stations);
+                let catRowSpan = stationEntries.length || 1;
+
+                let isFirstStation = true;
+                for (const [stationName, stationData] of stationEntries) {
+                    const ch = stationData.channels[0];  // 每站别一条通道记录
+                    const bg = rowNum % 2 === 0 ? 'var(--bg-secondary)' : 'var(--bg-input)';
+                    html += `<tr style="background:${bg}">`;
+                    if (isFirstStation) {
+                        const catLabel = catLabels[catData.line_category] || catData.line_category || '-';
+                        html += `<td rowspan="${catRowSpan}" style="padding:10px 12px;font-weight:600;vertical-align:middle;border-bottom:1px solid var(--border)">${catLabel}</td>`;
+                        isFirstStation = false;
+                    }
+                    html += `<td style="padding:10px 12px;font-weight:500;vertical-align:middle;border-bottom:1px solid var(--border)">${stationName}</td>`;
+                    html += `<td style="padding:10px 12px;font-weight:600;color:var(--accent);border-bottom:1px solid var(--border)">${ch.channel_count}</td>`;
+                    html += `<td style="padding:10px 12px;border-bottom:1px solid var(--border)"><button class="btn btn-sm btn-danger" onclick="deleteChannel('${ch.id}')">删除</button></td>`;
+                    html += `</tr>`;
+                    rowNum++;
+                }
+            }
+            html += `</table></div>`;
+        }
+        container.innerHTML = html;
+    } catch (e) { toast('加载通道分组失败: ' + e.message, 'error'); }
+}
+
+async function loadChannelList() {
+    try {
+        const list = await api('/line-station-channels');
+        const tbody = document.getElementById('channel-list');
+        if (!list.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty">暂无通道记录</td></tr>'; return; }
+        const catLabels = {auto:'自动线',low_speed:'低速线',high_speed:'高速线',manual:'手动线'};
+        tbody.innerHTML = list.map(ch => `
+            <tr>
+                <td style="font-weight:600">${ch.model_code || '-'}</td>
+                <td>${catLabels[ch.line_category] || ch.line_category || '-'}</td>
+                <td>${ch.station_name || '-'}</td>
+                <td style="font-weight:600;color:var(--accent)">${ch.channel_count}</td>
+                <td class="btn-group">
+                    <button class="btn btn-sm btn-danger" onclick="deleteChannel('${ch.id}')">删除</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (e) { toast('加载通道列表失败: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// Helpers
+// ============================================================
+function updateSelect(id, list, valueKey, labelKey) {
+    const sel = document.getElementById(id);
+    const first = sel.querySelector('option');
+    sel.innerHTML = '';
+    if (first) sel.appendChild(first);
+    list.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item[valueKey];
+        opt.textContent = item[labelKey];
+        sel.appendChild(opt);
+    });
+}
+
+// ============================================================
+// Meal Times
+// ============================================================
+let allMealPersonnel = [];
+
+async function loadMealTimes() {
+    try {
+        const personnel = await api('/personnel');
+        allMealPersonnel = personnel;
+        const sel = document.getElementById('mt-personnel');
+        sel.innerHTML = '<option value="">选择人员</option>';
+        personnel.forEach(p => {
+            sel.innerHTML += `<option value="${p.id}">${p.name} (${p.job_number})</option>`;
+        });
+
+        const list = await api('/meal-times');
+        const tbody = document.getElementById('meal-time-list');
+        if (!list.length) { tbody.innerHTML = '<tr><td colspan="9" class="empty">暂无就餐时间配置</td></tr>'; return; }
+        tbody.innerHTML = list.map(mt => `
+            <tr>
+                <td style="font-weight:600">${mt.job_number || '-'}</td>
+                <td>${mt.personnel_name || '-'}</td>
+                <td>${mt.shift_type === 'day' ? '白班' : '夜班'}</td>
+                <td>${fmtTimeRange(mt.day_lunch_start, mt.day_lunch_end)}</td>
+                <td>${fmtTimeRange(mt.day_dinner_start, mt.day_dinner_end)}</td>
+                <td>${fmtTimeRange(mt.night_lunch_start, mt.night_lunch_end)}</td>
+                <td>${fmtTimeRange(mt.night_dinner_start, mt.night_dinner_end)}</td>
+                <td>${mt.is_exempt ? '<span style="color:var(--success);font-weight:600">是</span>' : '否'}</td>
+                <td class="btn-group">
+                    <button class="btn btn-sm btn-outline" onclick="editMealTime('${mt.personnel_id}')">编辑</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteMealTime('${mt.personnel_id}')">删除</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (e) { toast('加载就餐时间失败: ' + e.message, 'error'); }
+}
+
+function fmtTimeRange(start, end) {
+    if (!start && !end) return '-';
+    return `${start || '?'}~${end || '?'}`;
+}
+
+function clearMealTimeForm() {
+    document.getElementById('mt-personnel').value = '';
+    document.getElementById('mt-shift').value = 'day';
+    document.getElementById('mt-exempt').checked = false;
+    document.getElementById('mt-day-lunch-start').value = '12:00';
+    document.getElementById('mt-day-lunch-end').value = '13:00';
+    document.getElementById('mt-day-dinner-start').value = '17:30';
+    document.getElementById('mt-day-dinner-end').value = '18:00';
+    document.getElementById('mt-night-lunch-start').value = '23:00';
+    document.getElementById('mt-night-lunch-end').value = '00:00';
+    document.getElementById('mt-night-dinner-start').value = '05:30';
+    document.getElementById('mt-night-dinner-end').value = '06:00';
+}
+
+document.getElementById('mt-exempt').addEventListener('change', function() {
+    document.getElementById('mt-time-fields').style.display = this.checked ? 'none' : 'block';
+});
+
+let editingMealPersonnelId = null;
+
+async function createMealTime() {
+    try {
+        const personnelId = document.getElementById('mt-personnel').value;
+        if (!personnelId) { toast('请选择人员', 'error'); return; }
+        const isExempt = document.getElementById('mt-exempt').checked;
+        const data = {
+            personnel_id: personnelId,
+            shift_type: document.getElementById('mt-shift').value,
+            is_exempt: isExempt,
+        };
+        if (!isExempt) {
+            data.day_lunch_start = document.getElementById('mt-day-lunch-start').value || null;
+            data.day_lunch_end = document.getElementById('mt-day-lunch-end').value || null;
+            data.day_dinner_start = document.getElementById('mt-day-dinner-start').value || null;
+            data.day_dinner_end = document.getElementById('mt-day-dinner-end').value || null;
+            data.night_lunch_start = document.getElementById('mt-night-lunch-start').value || null;
+            data.night_lunch_end = document.getElementById('mt-night-lunch-end').value || null;
+            data.night_dinner_start = document.getElementById('mt-night-dinner-start').value || null;
+            data.night_dinner_end = document.getElementById('mt-night-dinner-end').value || null;
+        }
+        if (editingMealPersonnelId) {
+            await api(`/meal-times/${editingMealPersonnelId}`, { method: 'PUT', body: data });
+            toast('就餐时间更新成功', 'success');
+            cancelMealTimeEdit();
+        } else {
+            await api('/meal-times', { method: 'POST', body: data });
+            toast('就餐时间配置成功', 'success');
+            clearMealTimeForm();
+        }
+        loadMealTimes();
+    } catch (e) { toast(editingMealPersonnelId ? '更新失败: ' : '配置失败: ' + e.message, 'error'); }
+}
+
+async function editMealTime(personnelId) {
+    try {
+        const mt = await api(`/meal-times/${personnelId}`);
+        editingMealPersonnelId = personnelId;
+        document.getElementById('mt-personnel').value = mt.personnel_id;
+        document.getElementById('mt-shift').value = mt.shift_type;
+        document.getElementById('mt-exempt').checked = mt.is_exempt;
+        document.getElementById('mt-time-fields').style.display = mt.is_exempt ? 'none' : 'block';
+
+        if (mt.day_lunch_start) document.getElementById('mt-day-lunch-start').value = mt.day_lunch_start;
+        if (mt.day_lunch_end) document.getElementById('mt-day-lunch-end').value = mt.day_lunch_end;
+        if (mt.day_dinner_start) document.getElementById('mt-day-dinner-start').value = mt.day_dinner_start;
+        if (mt.day_dinner_end) document.getElementById('mt-day-dinner-end').value = mt.day_dinner_end;
+        if (mt.night_lunch_start) document.getElementById('mt-night-lunch-start').value = mt.night_lunch_start;
+        if (mt.night_lunch_end) document.getElementById('mt-night-lunch-end').value = mt.night_lunch_end;
+        if (mt.night_dinner_start) document.getElementById('mt-night-dinner-start').value = mt.night_dinner_start;
+        if (mt.night_dinner_end) document.getElementById('mt-night-dinner-end').value = mt.night_dinner_end;
+
+        document.getElementById('mt-submit-btn').textContent = '保存修改';
+        document.getElementById('mt-submit-btn').className = 'btn btn-info';
+        document.getElementById('mt-cancel-btn').style.display = '';
+        document.getElementById('mt-clear-btn').style.display = 'none';
+        document.getElementById('mt-edit-hint').classList.add('show');
+        document.getElementById('page-meal-times').scrollIntoView({ behavior: 'smooth' });
+    } catch (e) { toast('加载失败: ' + e.message, 'error'); }
+}
+
+function cancelMealTimeEdit() {
+    editingMealPersonnelId = null;
+    clearMealTimeForm();
+    document.getElementById('mt-submit-btn').textContent = '保存配置';
+    document.getElementById('mt-submit-btn').className = 'btn btn-primary';
+    document.getElementById('mt-cancel-btn').style.display = 'none';
+    document.getElementById('mt-clear-btn').style.display = '';
+    document.getElementById('mt-edit-hint').classList.remove('show');
+}
+
+async function deleteMealTime(personnelId) {
+    if (!confirm('确定删除该人员的就餐时间配置？')) return;
+    try {
+        await api(`/meal-times/${personnelId}`, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadMealTimes();
+    } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+}
+
+async function checkMealRotationAlert() {
+    try {
+        const alerts = await api('/meal-rotation-alert');
+        const el = document.getElementById('meal-alert-list');
+        if (!alerts.length) {
+            el.innerHTML = '<p style="color:var(--success);font-size:13px">当前无轮岗预警</p>';
+            return;
+        }
+        el.innerHTML = alerts.map(a => `
+            <div style="background:var(--warning-bg);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:12px;margin-bottom:8px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div>
+                        <b style="color:var(--text-primary)">${a.personnel_name}</b>
+                        <span style="color:var(--text-muted);margin-left:8px">${a.slot === 'day_lunch' ? '白班中饭' : a.slot === 'day_dinner' ? '白班晚饭' : a.slot === 'night_lunch' ? '夜班中饭' : '夜班晚饭'}</span>
+                    </div>
+                    <span style="color:var(--warning);font-weight:600;font-size:13px">${a.minutes_until_meal}分钟后就餐</span>
+                </div>
+                <p style="font-size:12px;color:var(--text-secondary);margin-top:4px">
+                    就餐时段: ${a.meal_start}~${a.meal_end} | 当前状态: ${badge(a.current_status)} | ${a.suggestion}
+                </p>
+            </div>
+        `).join('');
+    } catch (e) { toast('检查预警失败: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// System Config
+// ============================================================
+let editingConfigKey = null;
+
+async function createSystemConfig() {
+    try {
+        const data = {
+            config_key: document.getElementById('sc-key').value,
+            config_value: document.getElementById('sc-value').value,
+            description: document.getElementById('sc-desc').value || null,
+        };
+        if (!data.config_key || !data.config_value) { toast('配置键和值必填', 'error'); return; }
+        if (editingConfigKey) {
+            await api(`/system-config/${editingConfigKey}`, { method: 'PUT', body: data });
+            toast('配置修改成功', 'success');
+            cancelSystemConfigEdit();
+        } else {
+            await api('/system-config', { method: 'POST', body: data });
+            toast('配置添加成功', 'success');
+            document.getElementById('sc-key').value = '';
+            document.getElementById('sc-value').value = '';
+            document.getElementById('sc-desc').value = '';
+        }
+        loadSystemConfig();
+    } catch (e) { toast(editingConfigKey ? '修改失败: ' : '添加失败: ' + e.message, 'error'); }
+}
+
+async function editSystemConfig(key) {
+    try {
+        if (!allSystemConfig.length) allSystemConfig = await api('/system-config');
+        const c = allSystemConfig.find(x => x.config_key === key);
+        if (!c) { toast('配置未找到', 'error'); return; }
+        editingConfigKey = key;
+        document.getElementById('sc-key').value = c.config_key;
+        document.getElementById('sc-key').disabled = true;
+        document.getElementById('sc-value').value = c.config_value;
+        document.getElementById('sc-desc').value = c.description || '';
+        document.getElementById('sc-submit-btn').textContent = '保存修改';
+        document.getElementById('sc-submit-btn').className = 'btn btn-info';
+        document.getElementById('sc-cancel-btn').style.display = '';
+        document.getElementById('sc-edit-hint').classList.add('show');
+        document.getElementById('page-system-config').scrollIntoView({ behavior: 'smooth' });
+    } catch (e) { toast('加载配置失败: ' + e.message, 'error'); }
+}
+
+function cancelSystemConfigEdit() {
+    editingConfigKey = null;
+    document.getElementById('sc-key').value = '';
+    document.getElementById('sc-key').disabled = false;
+    document.getElementById('sc-value').value = '';
+    document.getElementById('sc-desc').value = '';
+    document.getElementById('sc-submit-btn').textContent = '添加';
+    document.getElementById('sc-submit-btn').className = 'btn btn-primary';
+    document.getElementById('sc-cancel-btn').style.display = 'none';
+    document.getElementById('sc-edit-hint').classList.remove('show');
+}
+
+let allSystemConfig = [];
+
+async function loadSystemConfig() {
+    try {
+        allSystemConfig = await api('/system-config');
+        const tbody = document.getElementById('system-config-list');
+        if (!allSystemConfig.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty">暂无系统配置</td></tr>'; return; }
+        tbody.innerHTML = allSystemConfig.map(c => `
+            <tr>
+                <td style="font-weight:600">${c.config_key}</td>
+                <td style="font-family:monospace">${c.config_value}</td>
+                <td>${c.description || '-'}</td>
+                <td style="color:var(--text-muted)">${timeStr(c.updated_at)}</td>
+                <td class="btn-group">
+                    <button class="btn btn-sm btn-info" onclick="editSystemConfig('${c.config_key}')">编辑</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteSystemConfig('${c.config_key}')">删除</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (e) { toast('加载系统配置失败: ' + e.message, 'error'); }
+}
+
+async function deleteSystemConfig(key) {
+    if (!confirm(`确定删除配置项 "${key}"？`)) return;
+    try {
+        await api(`/system-config/${key}`, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadSystemConfig();
+    } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// Attendance
+// ============================================================
+async function loadAttendance() {
+    try {
+        const personnel = await api('/personnel').catch(() => []);
+
+        // populate personnel selects
+        const addSel = document.getElementById('att-personnel');
+        addSel.innerHTML = '<option value="">选择人员</option>';
+        const filterSel = document.getElementById('att-filter-personnel');
+        const curFilter = filterSel.value;
+        filterSel.innerHTML = '<option value="">全部人员</option>';
+        personnel.forEach(p => {
+            addSel.innerHTML += `<option value="${p.id}">${p.name} (${p.job_number})</option>`;
+            filterSel.innerHTML += `<option value="${p.id}" ${curFilter === p.id ? 'selected' : ''}>${p.name} (${p.job_number})</option>`;
+        });
+
+        const filterPId = selVal('att-filter-personnel');
+        let url = '/attendance-swipes?limit=200';
+        if (filterPId) url += '&personnel_id=' + filterPId;
+
+        const list = await api(url);
+        const tbody = document.getElementById('attendance-list');
+        if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">暂无刷卡记录</td></tr>'; return; }
+        tbody.innerHTML = list.map(sw => `
+            <tr>
+                <td style="font-weight:600">${sw.job_number || '-'}</td>
+                <td>${sw.personnel_name || '-'}</td>
+                <td>${timeStr(sw.swipe_time)}</td>
+                <td>${sw.gate_code || '-'}</td>
+                <td>${badge(sw.direction)}</td>
+                <td><button class="btn btn-sm btn-danger" onclick="deleteAttendanceSwipe('${sw.id}')">删除</button></td>
+            </tr>
+        `).join('');
+    } catch (e) { toast('加载考勤记录失败: ' + e.message, 'error'); }
+}
+
+async function createAttendanceSwipe() {
+    try {
+        const data = {
+            personnel_id: selVal('att-personnel'),
+            gate_code: document.getElementById('att-gate').value || null,
+            direction: document.getElementById('att-direction').value,
+        };
+        if (!data.personnel_id) { toast('请选择人员', 'error'); return; }
+        await api('/attendance-swipes', { method: 'POST', body: data });
+        toast('刷卡记录录入成功', 'success');
+        document.getElementById('att-personnel').value = '';
+        document.getElementById('att-gate').value = '';
+        document.getElementById('att-direction').value = 'in';
+        loadAttendance();
+    } catch (e) { toast('录入失败: ' + e.message, 'error'); }
+}
+
+async function deleteAttendanceSwipe(id) {
+    if (!confirm('确定删除该刷卡记录？')) return;
+    try {
+        await api(`/attendance-swipes/${id}`, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadAttendance();
+    } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// Init
+// ============================================================
+loadPersonnel();
+</script>
+</body>
+</html>
